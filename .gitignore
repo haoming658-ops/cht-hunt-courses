@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyo
+.Python
+
+# OS / editor
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.swp
+*~
+.cursor/
+.vscode/
+*.pdf
+
+# Logs / temp
+*.log
+_enrich_log.txt
+
+# Keep helper scripts like _inline_css.py tracked
+gh-auth-out.txt
+gh-auth-err.txt

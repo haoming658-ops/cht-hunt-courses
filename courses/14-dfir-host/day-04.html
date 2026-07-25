@@ -1,0 +1,1408 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="format-detection" content="telephone=no" />
+  <title>Day 4 · 事件日誌與記憶體 · #14</title>
+  <!-- cht-inline-css: 雲端／手機單檔可讀；來源 styles.css -->
+  <style id="cht-inline-css">
+:root {
+  --bg: #0f1419;
+  --bg-elevated: #1a222d;
+  --bg-soft: #243041;
+  --border: #2f3d4f;
+  --text: #e8eef4;
+  --muted: #8b9cb0;
+  --accent: #3d9cf0;
+  --accent-soft: rgba(61, 156, 240, 0.14);
+  --foundational: #3db88a;
+  --intermediate: #e0a03c;
+  --advanced: #e06b6b;
+  --ot: #9b7bed;
+  --radius: 12px;
+  --font: "Segoe UI", "PingFang TC", "PingFang SC", "Microsoft JhengHei", "Microsoft YaHei", "Noto Sans TC", sans-serif;
+  --mono: "Cascadia Code", "Consolas", "Courier New", monospace;
+  --pad-x: clamp(0.85rem, 3.5vw, 1.25rem);
+  --touch: 2.75rem;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font);
+  background:
+    radial-gradient(1200px 600px at 10% -10%, rgba(61, 156, 240, 0.12), transparent 55%),
+    radial-gradient(900px 500px at 100% 0%, rgba(61, 184, 138, 0.08), transparent 50%),
+    var(--bg);
+  color: var(--text);
+  line-height: 1.65;
+  min-height: 100vh;
+  overflow-x: hidden;
+  padding-left: env(safe-area-inset-left, 0);
+  padding-right: env(safe-area-inset-right, 0);
+  padding-bottom: env(safe-area-inset-bottom, 0);
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+img,
+svg,
+video {
+  max-width: 100%;
+  height: auto;
+}
+
+a:focus-visible,
+.day-nav a:focus-visible,
+.pager a:focus-visible,
+.course-row:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.wrap {
+  width: min(1080px, 100%);
+  margin: 0 auto;
+  padding: 1.25rem var(--pad-x) calc(3.5rem + env(safe-area-inset-bottom, 0));
+  max-width: 100%;
+}
+
+.topnav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.25rem;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 0 1.5rem;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 2rem;
+}
+
+.brand {
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.brand span {
+  color: var(--accent);
+}
+
+.nav-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+  font-size: 0.92rem;
+}
+
+.nav-links a {
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.nav-links a:hover {
+  color: var(--text);
+}
+
+.hero {
+  margin-bottom: 2.5rem;
+}
+
+.hero .eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+  margin-bottom: 0.75rem;
+}
+
+.badge {
+  display: inline-block;
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.badge.foundational {
+  background: rgba(61, 184, 138, 0.15);
+  color: var(--foundational);
+}
+
+.badge.intermediate {
+  background: rgba(224, 160, 60, 0.15);
+  color: var(--intermediate);
+}
+
+.badge.advanced {
+  background: rgba(224, 107, 107, 0.15);
+  color: var(--advanced);
+}
+
+.badge.ot {
+  background: rgba(155, 123, 237, 0.15);
+  color: var(--ot);
+}
+
+h1 {
+  font-size: clamp(1.75rem, 3vw, 2.4rem);
+  line-height: 1.25;
+  margin: 0 0 0.75rem;
+  font-weight: 700;
+}
+
+.subtitle {
+  color: var(--muted);
+  font-size: 1.05rem;
+  max-width: 52rem;
+  margin: 0;
+}
+
+.meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 0.85rem;
+  margin: 1.75rem 0 0;
+}
+
+.meta-card {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0.9rem 1rem;
+}
+
+.meta-card .label {
+  display: block;
+  color: var(--muted);
+  font-size: 0.78rem;
+  margin-bottom: 0.25rem;
+}
+
+.meta-card .value {
+  font-weight: 600;
+  font-size: 0.98rem;
+}
+
+section {
+  margin: 2.25rem 0;
+}
+
+section h2 {
+  font-size: 1.25rem;
+  margin: 0 0 1rem;
+  padding-bottom: 0.55rem;
+  border-bottom: 1px solid var(--border);
+}
+
+section h3 {
+  font-size: 1.02rem;
+  margin: 1.25rem 0 0.5rem;
+}
+
+.panel {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.15rem 1.25rem;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.panel + .panel {
+  margin-top: 0.85rem;
+}
+
+ul,
+ol {
+  margin: 0.4rem 0 0;
+  padding-left: 1.25rem;
+}
+
+li {
+  margin: 0.35rem 0;
+}
+
+li::marker {
+  color: var(--accent);
+}
+
+.day-list {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.day {
+  display: grid;
+  grid-template-columns: 4.5rem 1fr;
+  gap: 1rem;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem 1.1rem;
+}
+
+.day .n {
+  font-family: var(--mono);
+  font-size: 0.85rem;
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.day h3 {
+  margin: 0 0 0.35rem;
+  font-size: 0.98rem;
+}
+
+.day p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+.tag-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-top: 0.75rem;
+}
+
+.tag {
+  font-size: 0.78rem;
+  padding: 0.2rem 0.55rem;
+  border-radius: 6px;
+  background: var(--bg-soft);
+  color: var(--muted);
+  border: 1px solid var(--border);
+}
+
+.two-col {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 0.85rem;
+}
+
+.note {
+  border-left: 3px solid var(--accent);
+  background: var(--accent-soft);
+  padding: 0.9rem 1rem;
+  border-radius: 0 var(--radius) var(--radius) 0;
+  color: var(--text);
+  font-size: 0.95rem;
+}
+
+.pager {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 3rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--border);
+}
+
+.pager a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.65rem 1rem;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  text-decoration: none;
+  font-size: 0.9rem;
+}
+
+.pager a:hover {
+  border-color: var(--accent);
+  text-decoration: none;
+}
+
+.footer {
+  margin-top: 2.5rem;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+/* Index */
+.timeline {
+  display: grid;
+  gap: 0.7rem;
+}
+
+.course-row {
+  display: grid;
+  grid-template-columns: 3rem 1fr auto;
+  gap: 1rem;
+  align-items: center;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem 1.15rem;
+  text-decoration: none;
+  color: inherit;
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+
+.course-row:hover {
+  border-color: var(--accent);
+  transform: translateY(-1px);
+  text-decoration: none;
+}
+
+.course-row .num {
+  font-family: var(--mono);
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.course-row h3 {
+  margin: 0.2rem 0 0.15rem;
+  font-size: 1rem;
+}
+
+.course-row .en {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.course-row .when {
+  text-align: right;
+  font-size: 0.85rem;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1rem 0 1.5rem;
+}
+
+.filters span {
+  font-size: 0.8rem;
+  color: var(--muted);
+  padding: 0.35rem 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+}
+
+.concept {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.1rem 1.2rem;
+  margin: 0.75rem 0;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.concept h3 {
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
+  color: var(--accent);
+}
+
+.concept p {
+  margin: 0.4rem 0;
+  color: var(--text);
+}
+
+.concept .why {
+  color: var(--muted);
+  font-size: 0.92rem;
+  border-top: 1px dashed var(--border);
+  margin-top: 0.75rem;
+  padding-top: 0.65rem;
+}
+
+.checklist {
+  list-style: none;
+  padding-left: 0;
+}
+
+.checklist li {
+  position: relative;
+  padding: 0.45rem 0.5rem 0.45rem 1.85rem;
+  margin: 0.25rem 0;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.checklist li::before {
+  content: "☐";
+  position: absolute;
+  left: 0.65rem;
+  color: var(--accent);
+}
+
+.schedule-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+}
+
+.schedule-table th,
+.schedule-table td {
+  border: 1px solid var(--border);
+  padding: 0.65rem 0.75rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+.schedule-table th {
+  background: var(--bg-soft);
+  color: var(--muted);
+  font-weight: 600;
+  width: 6.5rem;
+}
+
+.day-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 1rem 0 0;
+}
+
+.day-nav a {
+  display: inline-block;
+  min-width: 2.4rem;
+  text-align: center;
+  padding: 0.35rem 0.5rem;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 0.82rem;
+  font-family: var(--mono);
+}
+
+.day-nav a:hover,
+.day-nav a.current {
+  border-color: var(--accent);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.day-nav a.current {
+  background: var(--accent-soft);
+}
+
+/* —— 視覺化：實例、流程、記憶卡 —— */
+.viz-block {
+  margin-top: 1rem;
+  display: grid;
+  gap: 0.75rem;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.example-box {
+  background: rgba(61, 184, 138, 0.08);
+  border: 1px solid rgba(61, 184, 138, 0.35);
+  border-radius: 10px;
+  padding: 0.85rem 1rem;
+}
+
+.example-box .ex-label {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--foundational);
+  margin-bottom: 0.45rem;
+}
+
+.example-box p {
+  margin: 0.35rem 0;
+  font-size: 0.92rem;
+}
+
+.example-box .ex-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 0.55rem;
+  margin-top: 0.55rem;
+}
+
+.example-box .ex-item {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.55rem 0.65rem;
+  font-size: 0.88rem;
+}
+
+.example-box .ex-item strong {
+  display: block;
+  color: var(--accent);
+  font-size: 0.78rem;
+  margin-bottom: 0.2rem;
+}
+
+.flow {
+  background: var(--bg-soft);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.9rem 0.85rem;
+  overflow-x: auto;
+}
+
+.flow .flow-caption {
+  font-size: 0.78rem;
+  color: var(--muted);
+  margin-bottom: 0.65rem;
+  font-weight: 600;
+}
+
+.flow-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 0.35rem;
+  justify-content: flex-start;
+}
+
+.flow-step {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.55rem 0.7rem;
+  min-width: 5.5rem;
+  max-width: 9.5rem;
+  flex: 1 1 auto;
+  text-align: center;
+  font-size: 0.82rem;
+  line-height: 1.35;
+}
+
+.flow-step .n {
+  display: block;
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  color: var(--accent);
+  margin-bottom: 0.2rem;
+}
+
+.flow-step.em {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.flow-arrow {
+  display: flex;
+  align-items: center;
+  color: var(--muted);
+  font-size: 1.1rem;
+  padding: 0 0.1rem;
+  flex: 0 0 auto;
+}
+
+.flow-stack {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.layer {
+  display: grid;
+  grid-template-columns: 6.5rem 1fr;
+  gap: 0.6rem;
+  align-items: center;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.45rem 0.65rem;
+  font-size: 0.88rem;
+}
+
+.layer .layer-name {
+  font-weight: 700;
+  font-size: 0.8rem;
+  color: var(--accent);
+  text-align: center;
+  padding: 0.35rem;
+  background: var(--accent-soft);
+  border-radius: 6px;
+}
+
+.triad {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.55rem;
+}
+
+.triad-card {
+  text-align: center;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.75rem 0.5rem;
+}
+
+.triad-card .letter {
+  width: 2.4rem;
+  height: 2.4rem;
+  margin: 0 auto 0.45rem;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 1.1rem;
+  color: #0f1419;
+}
+
+.triad-card.c .letter { background: #3d9cf0; }
+.triad-card.i .letter { background: #e0a03c; }
+.triad-card.a .letter { background: #3db88a; }
+
+.triad-card .name {
+  font-weight: 700;
+  font-size: 0.85rem;
+  margin-bottom: 0.25rem;
+}
+
+.triad-card .desc {
+  font-size: 0.78rem;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+.role-map {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 0.5rem;
+}
+
+.role-chip {
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  padding: 0.65rem 0.7rem;
+  background: var(--bg-elevated);
+  font-size: 0.85rem;
+}
+
+.role-chip .who {
+  font-weight: 700;
+  color: var(--accent);
+  margin-bottom: 0.25rem;
+  font-size: 0.9rem;
+}
+
+.role-chip .do {
+  color: var(--muted);
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+
+.memo {
+  border-left: 3px solid var(--intermediate);
+  background: rgba(224, 160, 60, 0.1);
+  padding: 0.65rem 0.85rem;
+  border-radius: 0 8px 8px 0;
+  font-size: 0.9rem;
+}
+
+.memo strong {
+  color: var(--intermediate);
+}
+
+.teach-block {
+  margin: 0.75rem 0 0;
+  padding: 0.85rem 1rem;
+  background: rgba(61, 156, 240, 0.07);
+  border: 1px dashed var(--border);
+  border-radius: 10px;
+  font-size: 0.92rem;
+}
+
+.teach-block h4 {
+  margin: 0 0 0.45rem;
+  font-size: 0.88rem;
+  color: var(--accent);
+}
+
+.teach-block ul {
+  margin: 0.35rem 0 0;
+}
+
+.chart-bars {
+  display: grid;
+  gap: 0.45rem;
+  margin-top: 0.5rem;
+}
+
+.chart-bar-row {
+  display: grid;
+  grid-template-columns: 6.5rem 1fr 2.5rem;
+  gap: 0.5rem;
+  align-items: center;
+  font-size: 0.82rem;
+}
+
+.chart-bar-track {
+  height: 0.65rem;
+  background: var(--bg);
+  border-radius: 999px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+
+.chart-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent), var(--foundational));
+  border-radius: 999px;
+}
+
+.chart-bar-row .pct {
+  font-family: var(--mono);
+  color: var(--muted);
+  text-align: right;
+}
+
+.pitfall {
+  margin-top: 0.65rem;
+  padding: 0.65rem 0.85rem;
+  border-radius: 8px;
+  border: 1px solid rgba(224, 107, 107, 0.35);
+  background: rgba(224, 107, 107, 0.08);
+  font-size: 0.9rem;
+}
+
+.pitfall strong {
+  color: var(--advanced);
+}
+
+.compare {
+  width: 100%;
+  min-width: 32rem;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+  margin-top: 0.5rem;
+}
+
+@media (min-width: 821px) {
+  .compare {
+    min-width: 0;
+  }
+}
+
+.compare th,
+.compare td {
+  border: 1px solid var(--border);
+  padding: 0.5rem 0.6rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+.compare th {
+  background: var(--bg-soft);
+  color: var(--muted);
+  font-weight: 600;
+}
+
+/* —— 平板（≤1024px） —— */
+@media (max-width: 1024px) {
+  .wrap {
+    padding-top: 1rem;
+  }
+
+  .meta-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .two-col {
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  }
+
+  .role-map {
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  }
+
+  .day-nav a {
+    min-width: var(--touch);
+    min-height: var(--touch);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.45rem 0.55rem;
+  }
+
+  .pager a {
+    min-height: var(--touch);
+  }
+
+  .nav-links a {
+    padding: 0.35rem 0.15rem;
+    min-height: 2.4rem;
+    display: inline-flex;
+    align-items: center;
+  }
+}
+
+/* —— 小平板／大手機（≤820px） —— */
+@media (max-width: 820px) {
+  h1 {
+    font-size: clamp(1.45rem, 5.5vw, 1.9rem);
+  }
+
+  .subtitle {
+    font-size: 0.98rem;
+  }
+
+  section {
+    margin: 1.6rem 0;
+  }
+
+  section h2 {
+    font-size: 1.12rem;
+  }
+
+  .panel,
+  .concept {
+    padding: 0.95rem 1rem;
+  }
+
+  .triad {
+    grid-template-columns: 1fr;
+  }
+
+  .layer {
+    grid-template-columns: 1fr;
+  }
+
+  .day {
+    grid-template-columns: 1fr;
+    gap: 0.35rem;
+  }
+
+  .course-row {
+    grid-template-columns: 2.5rem 1fr;
+    gap: 0.75rem;
+    padding: 0.9rem 1rem;
+  }
+
+  .course-row .when {
+    grid-column: 2;
+    text-align: left;
+    white-space: normal;
+  }
+
+  .chart-bar-row {
+    grid-template-columns: minmax(0, 1fr) 2.4rem;
+    grid-template-areas:
+      "label pct"
+      "bar bar";
+  }
+
+  .chart-bar-row > span:first-child {
+    grid-area: label;
+    font-size: 0.8rem;
+  }
+
+  .chart-bar-row .chart-bar-track {
+    grid-area: bar;
+  }
+
+  .chart-bar-row .pct {
+    grid-area: pct;
+  }
+
+  .flow-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .flow-step {
+    max-width: none;
+    width: 100%;
+    min-width: 0;
+    text-align: left;
+  }
+
+  .flow-arrow {
+    justify-content: center;
+    transform: rotate(90deg);
+    padding: 0.1rem 0;
+    font-size: 0.95rem;
+  }
+
+  .example-box .ex-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .day-nav {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: rgba(15, 20, 25, 0.94);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    padding: 0.55rem 0.15rem;
+    margin: 0.85rem -0.15rem 0;
+    border-bottom: 1px solid var(--border);
+    gap: 0.35rem;
+  }
+
+  .topnav {
+    gap: 0.5rem 0.75rem;
+    padding-bottom: 1rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .brand {
+    font-size: 0.95rem;
+  }
+
+  .nav-links {
+    width: 100%;
+    gap: 0.55rem 0.85rem;
+    font-size: 0.88rem;
+  }
+}
+
+/* —— 手機（≤640px） —— */
+@media (max-width: 640px) {
+  .wrap {
+    padding-top: 0.75rem;
+    padding-bottom: calc(2.75rem + env(safe-area-inset-bottom, 0));
+  }
+
+  .meta-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .meta-card .value {
+    font-size: 0.95rem;
+    line-height: 1.4;
+  }
+
+  .schedule-table,
+  .schedule-table tbody,
+  .schedule-table tr,
+  .schedule-table th,
+  .schedule-table td {
+    display: block;
+    width: 100%;
+  }
+
+  .schedule-table thead {
+    display: none;
+  }
+
+  .schedule-table tr {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin-bottom: 0.65rem;
+    overflow: hidden;
+  }
+
+  .schedule-table th {
+    width: 100%;
+    border: none;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg-soft);
+    padding: 0.55rem 0.75rem;
+  }
+
+  .schedule-table td {
+    border: none;
+    padding: 0.7rem 0.75rem 0.85rem;
+  }
+
+  .compare {
+    min-width: 28rem;
+    font-size: 0.82rem;
+  }
+
+  .compare th,
+  .compare td {
+    padding: 0.45rem 0.5rem;
+  }
+
+  .pager {
+    flex-direction: column;
+  }
+
+  .pager a {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .hero {
+    margin-bottom: 1.5rem;
+  }
+
+  .hero .eyebrow {
+    flex-wrap: wrap;
+    line-height: 1.5;
+  }
+
+  .badge {
+    white-space: normal;
+    line-height: 1.3;
+  }
+
+  .note,
+  .memo,
+  .pitfall,
+  .teach-block {
+    font-size: 0.9rem;
+  }
+
+  .teach-block,
+  .example-box {
+    padding: 0.75rem 0.85rem;
+  }
+
+  ul,
+  ol {
+    padding-left: 1.1rem;
+  }
+
+  .course-row h3 {
+    font-size: 0.95rem;
+  }
+
+  .filters {
+    gap: 0.4rem;
+  }
+
+  .filters span {
+    font-size: 0.75rem;
+    padding: 0.3rem 0.55rem;
+  }
+}
+
+/* —— 超窄螢幕（≤400px） —— */
+@media (max-width: 400px) {
+  .day-nav a {
+    min-width: 2.45rem;
+    min-height: 2.45rem;
+    font-size: 0.78rem;
+  }
+
+  .compare {
+    min-width: 24rem;
+  }
+
+  h1 {
+    font-size: 1.35rem;
+  }
+}
+
+/* 平板橫向：維持 triad 三欄 */
+@media (min-width: 641px) and (max-width: 1024px) and (orientation: landscape) {
+  .triad {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media print {
+  body {
+    background: #fff;
+    color: #111;
+    overflow: visible;
+  }
+
+  .topnav,
+  .day-nav,
+  .pager {
+    position: static;
+  }
+
+  .wrap {
+    width: 100%;
+    max-width: none;
+    padding: 0;
+  }
+
+  .panel,
+  .concept,
+  .course-row {
+    break-inside: avoid;
+  }
+}
+
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <nav class="topnav">
+      <a class="brand" href="../index.html">CHT <span>Hunt / Track</span></a>
+      <div class="nav-links">
+        <a href="day-03.html">← Day 3</a>
+        <a href="../14-dfir-host.html">#14 課程首頁</a>
+        <a href="day-05.html">Day 5 →</a>
+      </div>
+    </nav>
+
+    <header class="hero">
+      <div class="eyebrow"><span class="badge advanced">#14 Host DFIR</span> · Day 99 · 4/15（預計）</div>
+      <h1>Day 4 · 事件日誌與記憶體</h1>
+      <p class="subtitle">Security／Sysmon 深度調查、記憶體中的程序／網路／注入、日誌清除跡象——把「磁碟說的」與「當下還在跑的」對起來。</p>
+      <div class="day-nav">
+        <a href="day-01.html">D1</a>
+        <a href="day-02.html">D2</a>
+        <a href="day-03.html">D3</a>
+        <a class="current" href="day-04.html">D4</a>
+        <a href="day-05.html">D5</a>
+      </div>
+    </header>
+
+    <section>
+      <h2>本日目標</h2>
+      <div class="panel">
+        <ul>
+          <li>深度分析 Security／Sysmon（程序、網路、注入、DNS）</li>
+          <li>在記憶體中檢視程序／網路／注入痕跡（Volatility 基礎）</li>
+          <li>關聯日誌與磁碟 artefact（Prefetch、常駐、MFT）</li>
+          <li>識別並處理日誌清除／反鑑識跡象</li>
+        </ul>
+      </div>
+    </section>
+
+    <section>
+      <h2>建議時段安排</h2>
+      <table class="schedule-table">
+        <tr><th>時段</th><td>內容</td></tr>
+        <tr><th>上午 1</th><td>Security 事件地圖與調查節奏</td></tr>
+        <tr><th>上午 2</th><td>Sysmon 高價值事件：1／3／10／22</td></tr>
+        <tr><th>下午 1</th><td>記憶體分析入門：pslist、netscan、malfind</td></tr>
+        <tr><th>下午 2</th><td>關聯 Lab：日誌＋磁碟＋記憶體；清除跡象演練</td></tr>
+        <tr><th>收斂</th><td>關鍵詞複習 + 作業：預習案例時間線</td></tr>
+      </table>
+    </section>
+
+    <section>
+      <h2>內容細節</h2>
+
+      <div class="concept">
+        <h3>1. Sysmon／Security：主機遙測主力</h3>
+        <p>在 Windows DFIR 中，Security 回答「身分與政策」；Sysmon（若有）回答「程序樹、網路、注入、DNS」等高解析行為。兩者加上 EDR，是電信端點調查的標準組合。</p>
+        <ul>
+          <li><strong>Sysmon 1：</strong>程序建立——命令列、父行程、雜湊、使用者。</li>
+          <li><strong>Sysmon 3：</strong>網路連線——誰連出去、連到哪。</li>
+          <li><strong>Sysmon 10：</strong>行程存取／注入相關訊號（視組態）。</li>
+          <li><strong>Sysmon 22：</strong>DNS 查詢——C2／隧道線索入口。</li>
+        </ul>
+        <p class="why"><strong>為何重要：</strong>沒有程序樹與命令列，Prefetch 只告訴你「跑過」，無法告訴你「怎麼跑、誰叫它跑」——橫向與 C2 歸因會斷。</p>
+        <div class="viz-block" data-enriched="1">
+          <div class="flow">
+            <div class="flow-caption">告警到故事</div>
+            <div class="flow-row">
+              <div class="flow-step"><span class="n">01</span>錨點事件</div>
+              <span class="flow-arrow">→</span>
+              <div class="flow-step"><span class="n">02</span>父／子樹</div>
+              <span class="flow-arrow">→</span>
+              <div class="flow-step em"><span class="n">03</span>網路／DNS</div>
+              <span class="flow-arrow">→</span>
+              <div class="flow-step"><span class="n">04</span>對磁碟</div>
+              <span class="flow-arrow">→</span>
+              <div class="flow-step"><span class="n">05</span>擴範圍</div>
+            </div>
+          </div>
+          <table class="compare">
+            <tr><th>事件</th><th>回答的問題</th><th>常接產物</th></tr>
+            <tr><td>Sysmon 1</td><td>誰執行了什麼命令</td><td>Prefetch、Amcache</td></tr>
+            <tr><td>Sysmon 3</td><td>C2／橫向目標</td><td>防火牆、NetFlow（#15）</td></tr>
+            <tr><td>Sysmon 10</td><td>是否注入合法行程</td><td>記憶體 malfind</td></tr>
+            <tr><td>Sysmon 22</td><td>域名行為異常否</td><td>DNS 日誌、Proxy</td></tr>
+            <tr><td>Security 4624 等</td><td>身分如何進來</td><td>VPN、DC、雲端稽核</td></tr>
+          </table>
+          <div class="teach-block">
+            <h4>深入理解</h4>
+            <ul>
+              <li>Sysmon 組態決定可見性：過濾過猛等於自盲——Hunt 要知道本環境「看得到什麼」。</li>
+              <li>父行程是 LOLBins 調查核心：winword→cmd→powershell 與正常維運差在鏈與參數。</li>
+              <li>電信跳板常有大量管理工具：用「罕見父行程＋外部 IP」縮小，而非封鎖所有 PsExec。</li>
+              <li>無 Sysmon 時：EDR 遙測／ETW／僅 Security——明示解析度缺口。</li>
+            </ul>
+          </div>
+          <div class="example-box">
+            <span class="ex-label">實例 · 注入後連外</span>
+            <p>Sysmon 10：可疑行程存取 lsass；隨後 Sysmon 1 未見新惡意檔名，但 Sysmon 3 顯示 powershell.exe 連外部 IP。記憶體 malfind 對應該 PID。結論：檔案型掃描可能漏，行為鏈完整——移交網路組確認該 IP（#15）。</p>
+          </div>
+          <div class="pitfall"><strong>常見錯誤：</strong>只匯出命中那一筆事件、不帶前後文時間窗與父行程；或把偵測規則當事實寫進報告。</div>
+          <div class="memo"><strong>記憶口訣：</strong>1 看樹、3 看線、10 看注、22 看名——四條串成故事再下結論。</div>
+        </div>
+      </div>
+
+      <div class="concept">
+        <h3>2. 記憶體：程序、網路、注入</h3>
+        <p>記憶體保存「當下真實」：隱藏行程、注入區段、未寫盤設定、連線與憑證材料。Volatility（或同等工具）是標準入口。</p>
+        <ul>
+          <li><strong>pslist／psscan：</strong>可見與隱藏行程差異。</li>
+          <li><strong>netscan／netstat：</strong>連線、監聽埠、關聯 PID。</li>
+          <li><strong>malfind／相關外掛：</strong>可疑記憶體區段、注入痕跡。</li>
+          <li><strong>對齊：</strong>記憶體 PID／時間 ↔ Sysmon ↔ 磁碟路徑。</li>
+        </ul>
+        <p class="why"><strong>為何重要：</strong>檔案型 EDR 可能漏 fileless；電信活躍 C2 的金鑰與 beacon 設定常只在 RAM。Day 1 若沒採記憶體，這裡只能靠運氣。</p>
+        <div class="viz-block" data-enriched="1">
+          <div class="flow-stack">
+            <div class="layer"><span class="layer-name">行程</span><span>pslist／psscan · 父子關係</span></div>
+            <div class="layer"><span class="layer-name">網路</span><span>netscan · C2／東西向</span></div>
+            <div class="layer"><span class="layer-name">注入</span><span>malfind · 空洞／RX 區段</span></div>
+            <div class="layer"><span class="layer-name">落地</span><span>對 Prefetch／檔案雜湊</span></div>
+          </div>
+          <div class="teach-block">
+            <h4>深入理解</h4>
+            <ul>
+              <li>工具版本、設定檔、外掛名稱要寫進報告——否定結果才可複核。</li>
+              <li>記憶體分析假陽性高：malfind 命中需命令列／網路／磁碟交叉，勿單點定罪。</li>
+              <li>頁檔／休眠檔可補；但仍屬衍生證據，CoC 分開管。</li>
+              <li>VM 與裸機、AV 存在都會影響 dump 品質——採集失敗要記決策日誌。</li>
+            </ul>
+          </div>
+          <div class="example-box">
+            <span class="ex-label">實例 · 隱藏行程</span>
+            <div class="ex-grid">
+              <div class="ex-item"><strong>pslist</strong>無可疑名</div>
+              <div class="ex-item"><strong>psscan</strong>多一個未連結行程</div>
+              <div class="ex-item"><strong>netscan</strong>該 PID 連外部 443</div>
+              <div class="ex-item"><strong>產出</strong>IOC：IP＋記憶體字串；請 Hunt 掃同 C2</div>
+            </div>
+          </div>
+          <div class="pitfall"><strong>常見錯誤：</strong>在已關機主機上「補做記憶體」；或分析原始 dump 時寫入／汙染後才算雜湊。</div>
+          <div class="memo"><strong>記憶口訣：</strong>先列行程、再對網路、注入要三重證——記憶體是線索工廠，不是自動判決書。</div>
+        </div>
+      </div>
+
+      <div class="concept">
+        <h3>3. 日誌清除與反鑑識</h3>
+        <p>對手知道藍隊看日誌。清除、停用、時間篡改、用合法工具清痕——都要把「缺口」寫進調查，而不是寫成「沒事」。</p>
+        <ul>
+          <li><strong>跡象：</strong>Security 1102、系統日誌大缺口、wevtutil／Clear-EventLog、異常服務停止。</li>
+          <li><strong>備援：</strong>SIEM 複本、DC／VPN／防火牆、EDR 雲端、NetFlow。</li>
+          <li><strong>磁碟交叉：</strong>Prefetch／USN／Amcache 可能仍在；記憶體可能仍有工具。</li>
+          <li><strong>報告語言：</strong>「本機 Security 於 T1–T2 不可用；改依 SIEM 複本（來源／保留期）。」</li>
+        </ul>
+        <p class="why"><strong>為何重要：</strong>把「日誌被清」誤當「無活動」是結案最大陷阱。電信法規與客戶通報需要的是可辯護的資料範圍，不是樂觀猜測。</p>
+        <div class="viz-block" data-enriched="1">
+          <div class="flow">
+            <div class="flow-caption">清除後調查路徑</div>
+            <div class="flow-row">
+              <div class="flow-step"><span class="n">01</span>確認清除</div>
+              <span class="flow-arrow">→</span>
+              <div class="flow-step"><span class="n">02</span>拉外部複本</div>
+              <span class="flow-arrow">→</span>
+              <div class="flow-step em"><span class="n">03</span>磁碟產物</div>
+              <span class="flow-arrow">→</span>
+              <div class="flow-step"><span class="n">04</span>記憶體</div>
+              <span class="flow-arrow">→</span>
+              <div class="flow-step"><span class="n">05</span>標缺口</div>
+            </div>
+          </div>
+          <div class="teach-block">
+            <h4>深入理解</h4>
+            <ul>
+              <li>清除本身常是高信心惡意訊號——列入 timeline 事件，不是省略。</li>
+              <li>部分清除（只清 Security、留 System）比全清更常見；逐頻道檢查。</li>
+              <li>與 Day 1 CoC：SIEM export 也要案號、時間窗、查詢語法、雜湊。</li>
+              <li>反鑑識工具執行痕跡：Prefetch／Sysmon 1 可能比日誌更早留下。</li>
+            </ul>
+          </div>
+          <div class="example-box">
+            <span class="ex-label">實例 · 1102 之後</span>
+            <p>04:12 UTC 出現 1102；本機 Security 空洞。SIEM 仍有 03:50–04:11 的 4624／Sysmon。USN 顯示同窗刪除多個 .evtx 備份。報告標「確認反鑑識行為；活動重建依 SIEM＋USN；04:12 後本機 Security 不可用」。</p>
+          </div>
+          <div class="pitfall"><strong>常見錯誤：</strong>發現日誌空洞就結「無法調查」而不拉外部來源；或重灌主機前未保全殘餘磁碟產物。</div>
+          <div class="memo"><strong>記憶口訣：</strong>清痕是事件、缺口要寫明、外部有複本——不知道就說不知道，不要說沒發生。</div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>獵捕／追蹤對照</h2>
+      <div class="panel">
+        <p>日誌與記憶體是行為級調查與情報回饋的交會點：</p>
+        <table class="compare">
+          <tr><th>今日主題</th><th>獵捕組（Hunt）</th><th>追蹤隊（CTI）</th><th>與 IR／鑑識邊界</th></tr>
+          <tr><td>Sysmon／Security</td><td>把成功查詢變成檢測；擴父行程／IP</td><td>命令列／注入手法對 TTP</td><td>原始 .evtx／dump 保管屬鑑識</td></tr>
+          <tr><td>記憶體</td><td>C2 IP／字串全網掃；標 fileless 假設</td><td>家族記憶體特徵／設定格式提示</td><td>dump 採集與分析環境由 IR 控管</td></tr>
+          <tr><td>日誌清除</td><td>查同窗 wevtutil／1102 橫向</td><td>反鑑識 TTP 與後續可能動作</td><td>圍堵／重映像時機由 IC 決策</td></tr>
+        </table>
+        <div class="memo"><strong>CHT 協作口訣：</strong>鑑識重建單機故事 → Hunt 複製查詢掃全域 → CTI 命名手法——三者都帶時間窗與資料缺口。</div>
+      </div>
+    </section>
+
+    <section>
+      <h2>課堂活動</h2>
+      <div class="panel">
+        <ol>
+          <li><strong>Sysmon 調查：</strong>從一筆錨點事件往前後擴 30 分鐘，畫出父／子樹與網路／DNS 節點。</li>
+          <li><strong>Volatility 基礎：</strong>對 Lab dump 跑 pslist／netscan／malfind（或讀模擬輸出），寫三句交叉結論。</li>
+          <li><strong>日誌＋磁碟關聯：</strong>在「疑似清除」情境列出備援資料源與報告缺口句。</li>
+        </ol>
+      </div>
+    </section>
+
+    <section>
+      <h2>關鍵詞</h2>
+      <div class="tag-row">
+        <span class="tag">Sysmon</span><span class="tag">Event Log</span><span class="tag">Volatility</span>
+        <span class="tag">Process Injection</span><span class="tag">1102</span><span class="tag">Anti-forensics</span>
+      </div>
+    </section>
+
+    <section>
+      <h2>自評清單</h2>
+      <ul class="checklist">
+        <li>能用 Security／Sysmon 重建程序與網路故事</li>
+        <li>能執行（或解讀）Volatility 基礎外掛輸出</li>
+        <li>能把日誌與 Prefetch／常駐／MFT 對齊</li>
+        <li>能識別清除跡象並改用外部複本、標缺口</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>作業（明日 Day 5 Capstone 預習）</h2>
+      <div class="note">
+        預習案例時間線融合：準備一張空白表（時間｜來源產物｜事實或推斷｜信心｜後續）。列出你希望交給 #15 網路 DFIR 的 follow-up 問題範例（例如特定 IP／時窗的 Flow／PCAP）。
+      </div>
+    </section>
+
+    <div class="pager">
+      <a href="day-03.html">← Day 3</a>
+      <a href="../14-dfir-host.html">回 #14 首頁</a>
+      <a href="day-05.html">Day 5 Capstone →</a>
+    </div>
+    <p class="footer">#14 Host DFIR · Day 4／5（課綱 Day 99）· CHT 網路獵捕組／追蹤隊</p>
+  </div>
+</body>
+</html>

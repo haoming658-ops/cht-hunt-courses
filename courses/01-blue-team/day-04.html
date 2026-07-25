@@ -1,0 +1,1417 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="format-detection" content="telephone=no" />
+  <title>Day 4 · 網路防禦基礎 · #01</title>
+  <!-- cht-inline-css: 雲端／手機單檔可讀；來源 styles.css -->
+  <style id="cht-inline-css">
+:root {
+  --bg: #0f1419;
+  --bg-elevated: #1a222d;
+  --bg-soft: #243041;
+  --border: #2f3d4f;
+  --text: #e8eef4;
+  --muted: #8b9cb0;
+  --accent: #3d9cf0;
+  --accent-soft: rgba(61, 156, 240, 0.14);
+  --foundational: #3db88a;
+  --intermediate: #e0a03c;
+  --advanced: #e06b6b;
+  --ot: #9b7bed;
+  --radius: 12px;
+  --font: "Segoe UI", "PingFang TC", "PingFang SC", "Microsoft JhengHei", "Microsoft YaHei", "Noto Sans TC", sans-serif;
+  --mono: "Cascadia Code", "Consolas", "Courier New", monospace;
+  --pad-x: clamp(0.85rem, 3.5vw, 1.25rem);
+  --touch: 2.75rem;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font);
+  background:
+    radial-gradient(1200px 600px at 10% -10%, rgba(61, 156, 240, 0.12), transparent 55%),
+    radial-gradient(900px 500px at 100% 0%, rgba(61, 184, 138, 0.08), transparent 50%),
+    var(--bg);
+  color: var(--text);
+  line-height: 1.65;
+  min-height: 100vh;
+  overflow-x: hidden;
+  padding-left: env(safe-area-inset-left, 0);
+  padding-right: env(safe-area-inset-right, 0);
+  padding-bottom: env(safe-area-inset-bottom, 0);
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+img,
+svg,
+video {
+  max-width: 100%;
+  height: auto;
+}
+
+a:focus-visible,
+.day-nav a:focus-visible,
+.pager a:focus-visible,
+.course-row:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.wrap {
+  width: min(1080px, 100%);
+  margin: 0 auto;
+  padding: 1.25rem var(--pad-x) calc(3.5rem + env(safe-area-inset-bottom, 0));
+  max-width: 100%;
+}
+
+.topnav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.25rem;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 0 1.5rem;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 2rem;
+}
+
+.brand {
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.brand span {
+  color: var(--accent);
+}
+
+.nav-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+  font-size: 0.92rem;
+}
+
+.nav-links a {
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.nav-links a:hover {
+  color: var(--text);
+}
+
+.hero {
+  margin-bottom: 2.5rem;
+}
+
+.hero .eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+  margin-bottom: 0.75rem;
+}
+
+.badge {
+  display: inline-block;
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.badge.foundational {
+  background: rgba(61, 184, 138, 0.15);
+  color: var(--foundational);
+}
+
+.badge.intermediate {
+  background: rgba(224, 160, 60, 0.15);
+  color: var(--intermediate);
+}
+
+.badge.advanced {
+  background: rgba(224, 107, 107, 0.15);
+  color: var(--advanced);
+}
+
+.badge.ot {
+  background: rgba(155, 123, 237, 0.15);
+  color: var(--ot);
+}
+
+h1 {
+  font-size: clamp(1.75rem, 3vw, 2.4rem);
+  line-height: 1.25;
+  margin: 0 0 0.75rem;
+  font-weight: 700;
+}
+
+.subtitle {
+  color: var(--muted);
+  font-size: 1.05rem;
+  max-width: 52rem;
+  margin: 0;
+}
+
+.meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 0.85rem;
+  margin: 1.75rem 0 0;
+}
+
+.meta-card {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0.9rem 1rem;
+}
+
+.meta-card .label {
+  display: block;
+  color: var(--muted);
+  font-size: 0.78rem;
+  margin-bottom: 0.25rem;
+}
+
+.meta-card .value {
+  font-weight: 600;
+  font-size: 0.98rem;
+}
+
+section {
+  margin: 2.25rem 0;
+}
+
+section h2 {
+  font-size: 1.25rem;
+  margin: 0 0 1rem;
+  padding-bottom: 0.55rem;
+  border-bottom: 1px solid var(--border);
+}
+
+section h3 {
+  font-size: 1.02rem;
+  margin: 1.25rem 0 0.5rem;
+}
+
+.panel {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.15rem 1.25rem;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.panel + .panel {
+  margin-top: 0.85rem;
+}
+
+ul,
+ol {
+  margin: 0.4rem 0 0;
+  padding-left: 1.25rem;
+}
+
+li {
+  margin: 0.35rem 0;
+}
+
+li::marker {
+  color: var(--accent);
+}
+
+.day-list {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.day {
+  display: grid;
+  grid-template-columns: 4.5rem 1fr;
+  gap: 1rem;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem 1.1rem;
+}
+
+.day .n {
+  font-family: var(--mono);
+  font-size: 0.85rem;
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.day h3 {
+  margin: 0 0 0.35rem;
+  font-size: 0.98rem;
+}
+
+.day p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+.tag-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-top: 0.75rem;
+}
+
+.tag {
+  font-size: 0.78rem;
+  padding: 0.2rem 0.55rem;
+  border-radius: 6px;
+  background: var(--bg-soft);
+  color: var(--muted);
+  border: 1px solid var(--border);
+}
+
+.two-col {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 0.85rem;
+}
+
+.note {
+  border-left: 3px solid var(--accent);
+  background: var(--accent-soft);
+  padding: 0.9rem 1rem;
+  border-radius: 0 var(--radius) var(--radius) 0;
+  color: var(--text);
+  font-size: 0.95rem;
+}
+
+.pager {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 3rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--border);
+}
+
+.pager a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.65rem 1rem;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  text-decoration: none;
+  font-size: 0.9rem;
+}
+
+.pager a:hover {
+  border-color: var(--accent);
+  text-decoration: none;
+}
+
+.footer {
+  margin-top: 2.5rem;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+/* Index */
+.timeline {
+  display: grid;
+  gap: 0.7rem;
+}
+
+.course-row {
+  display: grid;
+  grid-template-columns: 3rem 1fr auto;
+  gap: 1rem;
+  align-items: center;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem 1.15rem;
+  text-decoration: none;
+  color: inherit;
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+
+.course-row:hover {
+  border-color: var(--accent);
+  transform: translateY(-1px);
+  text-decoration: none;
+}
+
+.course-row .num {
+  font-family: var(--mono);
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.course-row h3 {
+  margin: 0.2rem 0 0.15rem;
+  font-size: 1rem;
+}
+
+.course-row .en {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.course-row .when {
+  text-align: right;
+  font-size: 0.85rem;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1rem 0 1.5rem;
+}
+
+.filters span {
+  font-size: 0.8rem;
+  color: var(--muted);
+  padding: 0.35rem 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+}
+
+.concept {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.1rem 1.2rem;
+  margin: 0.75rem 0;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.concept h3 {
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
+  color: var(--accent);
+}
+
+.concept p {
+  margin: 0.4rem 0;
+  color: var(--text);
+}
+
+.concept .why {
+  color: var(--muted);
+  font-size: 0.92rem;
+  border-top: 1px dashed var(--border);
+  margin-top: 0.75rem;
+  padding-top: 0.65rem;
+}
+
+.checklist {
+  list-style: none;
+  padding-left: 0;
+}
+
+.checklist li {
+  position: relative;
+  padding: 0.45rem 0.5rem 0.45rem 1.85rem;
+  margin: 0.25rem 0;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.checklist li::before {
+  content: "☐";
+  position: absolute;
+  left: 0.65rem;
+  color: var(--accent);
+}
+
+.schedule-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+}
+
+.schedule-table th,
+.schedule-table td {
+  border: 1px solid var(--border);
+  padding: 0.65rem 0.75rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+.schedule-table th {
+  background: var(--bg-soft);
+  color: var(--muted);
+  font-weight: 600;
+  width: 6.5rem;
+}
+
+.day-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 1rem 0 0;
+}
+
+.day-nav a {
+  display: inline-block;
+  min-width: 2.4rem;
+  text-align: center;
+  padding: 0.35rem 0.5rem;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 0.82rem;
+  font-family: var(--mono);
+}
+
+.day-nav a:hover,
+.day-nav a.current {
+  border-color: var(--accent);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.day-nav a.current {
+  background: var(--accent-soft);
+}
+
+/* —— 視覺化：實例、流程、記憶卡 —— */
+.viz-block {
+  margin-top: 1rem;
+  display: grid;
+  gap: 0.75rem;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.example-box {
+  background: rgba(61, 184, 138, 0.08);
+  border: 1px solid rgba(61, 184, 138, 0.35);
+  border-radius: 10px;
+  padding: 0.85rem 1rem;
+}
+
+.example-box .ex-label {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--foundational);
+  margin-bottom: 0.45rem;
+}
+
+.example-box p {
+  margin: 0.35rem 0;
+  font-size: 0.92rem;
+}
+
+.example-box .ex-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 0.55rem;
+  margin-top: 0.55rem;
+}
+
+.example-box .ex-item {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.55rem 0.65rem;
+  font-size: 0.88rem;
+}
+
+.example-box .ex-item strong {
+  display: block;
+  color: var(--accent);
+  font-size: 0.78rem;
+  margin-bottom: 0.2rem;
+}
+
+.flow {
+  background: var(--bg-soft);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.9rem 0.85rem;
+  overflow-x: auto;
+}
+
+.flow .flow-caption {
+  font-size: 0.78rem;
+  color: var(--muted);
+  margin-bottom: 0.65rem;
+  font-weight: 600;
+}
+
+.flow-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 0.35rem;
+  justify-content: flex-start;
+}
+
+.flow-step {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.55rem 0.7rem;
+  min-width: 5.5rem;
+  max-width: 9.5rem;
+  flex: 1 1 auto;
+  text-align: center;
+  font-size: 0.82rem;
+  line-height: 1.35;
+}
+
+.flow-step .n {
+  display: block;
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  color: var(--accent);
+  margin-bottom: 0.2rem;
+}
+
+.flow-step.em {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.flow-arrow {
+  display: flex;
+  align-items: center;
+  color: var(--muted);
+  font-size: 1.1rem;
+  padding: 0 0.1rem;
+  flex: 0 0 auto;
+}
+
+.flow-stack {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.layer {
+  display: grid;
+  grid-template-columns: 6.5rem 1fr;
+  gap: 0.6rem;
+  align-items: center;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.45rem 0.65rem;
+  font-size: 0.88rem;
+}
+
+.layer .layer-name {
+  font-weight: 700;
+  font-size: 0.8rem;
+  color: var(--accent);
+  text-align: center;
+  padding: 0.35rem;
+  background: var(--accent-soft);
+  border-radius: 6px;
+}
+
+.triad {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.55rem;
+}
+
+.triad-card {
+  text-align: center;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.75rem 0.5rem;
+}
+
+.triad-card .letter {
+  width: 2.4rem;
+  height: 2.4rem;
+  margin: 0 auto 0.45rem;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 1.1rem;
+  color: #0f1419;
+}
+
+.triad-card.c .letter { background: #3d9cf0; }
+.triad-card.i .letter { background: #e0a03c; }
+.triad-card.a .letter { background: #3db88a; }
+
+.triad-card .name {
+  font-weight: 700;
+  font-size: 0.85rem;
+  margin-bottom: 0.25rem;
+}
+
+.triad-card .desc {
+  font-size: 0.78rem;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+.role-map {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 0.5rem;
+}
+
+.role-chip {
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  padding: 0.65rem 0.7rem;
+  background: var(--bg-elevated);
+  font-size: 0.85rem;
+}
+
+.role-chip .who {
+  font-weight: 700;
+  color: var(--accent);
+  margin-bottom: 0.25rem;
+  font-size: 0.9rem;
+}
+
+.role-chip .do {
+  color: var(--muted);
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+
+.memo {
+  border-left: 3px solid var(--intermediate);
+  background: rgba(224, 160, 60, 0.1);
+  padding: 0.65rem 0.85rem;
+  border-radius: 0 8px 8px 0;
+  font-size: 0.9rem;
+}
+
+.memo strong {
+  color: var(--intermediate);
+}
+
+.teach-block {
+  margin: 0.75rem 0 0;
+  padding: 0.85rem 1rem;
+  background: rgba(61, 156, 240, 0.07);
+  border: 1px dashed var(--border);
+  border-radius: 10px;
+  font-size: 0.92rem;
+}
+
+.teach-block h4 {
+  margin: 0 0 0.45rem;
+  font-size: 0.88rem;
+  color: var(--accent);
+}
+
+.teach-block ul {
+  margin: 0.35rem 0 0;
+}
+
+.chart-bars {
+  display: grid;
+  gap: 0.45rem;
+  margin-top: 0.5rem;
+}
+
+.chart-bar-row {
+  display: grid;
+  grid-template-columns: 6.5rem 1fr 2.5rem;
+  gap: 0.5rem;
+  align-items: center;
+  font-size: 0.82rem;
+}
+
+.chart-bar-track {
+  height: 0.65rem;
+  background: var(--bg);
+  border-radius: 999px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+
+.chart-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent), var(--foundational));
+  border-radius: 999px;
+}
+
+.chart-bar-row .pct {
+  font-family: var(--mono);
+  color: var(--muted);
+  text-align: right;
+}
+
+.pitfall {
+  margin-top: 0.65rem;
+  padding: 0.65rem 0.85rem;
+  border-radius: 8px;
+  border: 1px solid rgba(224, 107, 107, 0.35);
+  background: rgba(224, 107, 107, 0.08);
+  font-size: 0.9rem;
+}
+
+.pitfall strong {
+  color: var(--advanced);
+}
+
+.compare {
+  width: 100%;
+  min-width: 32rem;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+  margin-top: 0.5rem;
+}
+
+@media (min-width: 821px) {
+  .compare {
+    min-width: 0;
+  }
+}
+
+.compare th,
+.compare td {
+  border: 1px solid var(--border);
+  padding: 0.5rem 0.6rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+.compare th {
+  background: var(--bg-soft);
+  color: var(--muted);
+  font-weight: 600;
+}
+
+/* —— 平板（≤1024px） —— */
+@media (max-width: 1024px) {
+  .wrap {
+    padding-top: 1rem;
+  }
+
+  .meta-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .two-col {
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  }
+
+  .role-map {
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  }
+
+  .day-nav a {
+    min-width: var(--touch);
+    min-height: var(--touch);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.45rem 0.55rem;
+  }
+
+  .pager a {
+    min-height: var(--touch);
+  }
+
+  .nav-links a {
+    padding: 0.35rem 0.15rem;
+    min-height: 2.4rem;
+    display: inline-flex;
+    align-items: center;
+  }
+}
+
+/* —— 小平板／大手機（≤820px） —— */
+@media (max-width: 820px) {
+  h1 {
+    font-size: clamp(1.45rem, 5.5vw, 1.9rem);
+  }
+
+  .subtitle {
+    font-size: 0.98rem;
+  }
+
+  section {
+    margin: 1.6rem 0;
+  }
+
+  section h2 {
+    font-size: 1.12rem;
+  }
+
+  .panel,
+  .concept {
+    padding: 0.95rem 1rem;
+  }
+
+  .triad {
+    grid-template-columns: 1fr;
+  }
+
+  .layer {
+    grid-template-columns: 1fr;
+  }
+
+  .day {
+    grid-template-columns: 1fr;
+    gap: 0.35rem;
+  }
+
+  .course-row {
+    grid-template-columns: 2.5rem 1fr;
+    gap: 0.75rem;
+    padding: 0.9rem 1rem;
+  }
+
+  .course-row .when {
+    grid-column: 2;
+    text-align: left;
+    white-space: normal;
+  }
+
+  .chart-bar-row {
+    grid-template-columns: minmax(0, 1fr) 2.4rem;
+    grid-template-areas:
+      "label pct"
+      "bar bar";
+  }
+
+  .chart-bar-row > span:first-child {
+    grid-area: label;
+    font-size: 0.8rem;
+  }
+
+  .chart-bar-row .chart-bar-track {
+    grid-area: bar;
+  }
+
+  .chart-bar-row .pct {
+    grid-area: pct;
+  }
+
+  .flow-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .flow-step {
+    max-width: none;
+    width: 100%;
+    min-width: 0;
+    text-align: left;
+  }
+
+  .flow-arrow {
+    justify-content: center;
+    transform: rotate(90deg);
+    padding: 0.1rem 0;
+    font-size: 0.95rem;
+  }
+
+  .example-box .ex-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .day-nav {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: rgba(15, 20, 25, 0.94);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    padding: 0.55rem 0.15rem;
+    margin: 0.85rem -0.15rem 0;
+    border-bottom: 1px solid var(--border);
+    gap: 0.35rem;
+  }
+
+  .topnav {
+    gap: 0.5rem 0.75rem;
+    padding-bottom: 1rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .brand {
+    font-size: 0.95rem;
+  }
+
+  .nav-links {
+    width: 100%;
+    gap: 0.55rem 0.85rem;
+    font-size: 0.88rem;
+  }
+}
+
+/* —— 手機（≤640px） —— */
+@media (max-width: 640px) {
+  .wrap {
+    padding-top: 0.75rem;
+    padding-bottom: calc(2.75rem + env(safe-area-inset-bottom, 0));
+  }
+
+  .meta-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .meta-card .value {
+    font-size: 0.95rem;
+    line-height: 1.4;
+  }
+
+  .schedule-table,
+  .schedule-table tbody,
+  .schedule-table tr,
+  .schedule-table th,
+  .schedule-table td {
+    display: block;
+    width: 100%;
+  }
+
+  .schedule-table thead {
+    display: none;
+  }
+
+  .schedule-table tr {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin-bottom: 0.65rem;
+    overflow: hidden;
+  }
+
+  .schedule-table th {
+    width: 100%;
+    border: none;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg-soft);
+    padding: 0.55rem 0.75rem;
+  }
+
+  .schedule-table td {
+    border: none;
+    padding: 0.7rem 0.75rem 0.85rem;
+  }
+
+  .compare {
+    min-width: 28rem;
+    font-size: 0.82rem;
+  }
+
+  .compare th,
+  .compare td {
+    padding: 0.45rem 0.5rem;
+  }
+
+  .pager {
+    flex-direction: column;
+  }
+
+  .pager a {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .hero {
+    margin-bottom: 1.5rem;
+  }
+
+  .hero .eyebrow {
+    flex-wrap: wrap;
+    line-height: 1.5;
+  }
+
+  .badge {
+    white-space: normal;
+    line-height: 1.3;
+  }
+
+  .note,
+  .memo,
+  .pitfall,
+  .teach-block {
+    font-size: 0.9rem;
+  }
+
+  .teach-block,
+  .example-box {
+    padding: 0.75rem 0.85rem;
+  }
+
+  ul,
+  ol {
+    padding-left: 1.1rem;
+  }
+
+  .course-row h3 {
+    font-size: 0.95rem;
+  }
+
+  .filters {
+    gap: 0.4rem;
+  }
+
+  .filters span {
+    font-size: 0.75rem;
+    padding: 0.3rem 0.55rem;
+  }
+}
+
+/* —— 超窄螢幕（≤400px） —— */
+@media (max-width: 400px) {
+  .day-nav a {
+    min-width: 2.45rem;
+    min-height: 2.45rem;
+    font-size: 0.78rem;
+  }
+
+  .compare {
+    min-width: 24rem;
+  }
+
+  h1 {
+    font-size: 1.35rem;
+  }
+}
+
+/* 平板橫向：維持 triad 三欄 */
+@media (min-width: 641px) and (max-width: 1024px) and (orientation: landscape) {
+  .triad {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media print {
+  body {
+    background: #fff;
+    color: #111;
+    overflow: visible;
+  }
+
+  .topnav,
+  .day-nav,
+  .pager {
+    position: static;
+  }
+
+  .wrap {
+    width: 100%;
+    max-width: none;
+    padding: 0;
+  }
+
+  .panel,
+  .concept,
+  .course-row {
+    break-inside: avoid;
+  }
+}
+
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <nav class="topnav">
+      <a class="brand" href="../index.html">CHT <span>Hunt / Track</span></a>
+      <div class="nav-links">
+        <a href="day-03.html">← Day 3</a>
+        <a href="../01-blue-team.html">#01</a>
+        <a href="day-05.html">Day 5 →</a>
+      </div>
+    </nav>
+    <header class="hero">
+      <div class="eyebrow"><span class="badge foundational">#01 藍隊概論</span></div>
+      <h1>Day 4 · 網路防禦基礎</h1>
+      <p class="subtitle">分段、防火牆／IDS／IPS、DNS／Proxy 日誌，以及 NetFlow 與 PCAP 的用途差異——獵捕與追蹤最常用的「網路視角」工具箱。</p>
+      <div class="day-nav">
+        <a href="day-01.html">D1</a><a href="day-02.html">D2</a><a href="day-03.html">D3</a>
+        <a class="current" href="day-04.html">D4</a><a href="day-05.html">D5</a><a href="day-06.html">D6</a>
+        <a href="day-07.html">D7</a><a href="day-08.html">D8</a><a href="day-09.html">D9</a><a href="day-10.html">D10</a>
+      </div>
+    </header>
+
+    <section>
+      <h2>本日目標</h2>
+      <div class="panel">
+        <ul>
+          <li>說明網路分段如何降低橫向移動與縮小爆炸半徑</li>
+          <li>區分防火牆、IDS、IPS 的防禦與遙測角色</li>
+          <li>知道 DNS／Proxy 日誌各自擅長抓什麼異常</li>
+          <li>正確選擇 NetFlow vs PCAP：何時夠用、何時必須全封包</li>
+        </ul>
+      </div>
+    </section>
+
+    <section>
+      <h2>建議時段安排</h2>
+      <table class="schedule-table">
+        <tr><th>時段</th><td>內容</td></tr>
+        <tr><th>上午 1</th><td>作業對照；分段與 Zero Trust 網路概念（微分隔入門）</td></tr>
+        <tr><th>上午 2</th><td>防火牆政策思維、允許清單 vs 拒絕；日誌欄位解讀</td></tr>
+        <tr><th>下午 1</th><td>IDS／IPS：簽章、異常、誤報；與 SIEM 串接</td></tr>
+        <tr><th>下午 2</th><td>DNS／Proxy 獵捕線索；NetFlow vs PCAP 決策樹實作討論</td></tr>
+        <tr><th>收斂</th><td>「網路遙測選型」口訣 + 端點預習</td></tr>
+      </table>
+    </section>
+
+    <section>
+      <h2>內容細節</h2>
+
+      <div class="concept">
+        <h3>1. 網路分段（Segmentation）</h3>
+        <p>網路分段依<strong>信任等級與功能</strong>切區（使用者／伺服器／管理／訪客／OT DMZ），目標是：對手不能「一臺進去橫掃全網」。</p>
+        <p>藍隊關切：區與區之間的<strong>允許流量是否有日誌</strong>、異常東西向流量能否被看見——分段若無日誌，等於只擋不查。</p>
+        <p class="why">獵捕常從「不該說話的網段突然互連」下手；Day 2 橫向移動的網路證據，很多來自分段邊界日誌。</p>
+        <div class="viz-block" data-enriched="1">
+          <div class="flow">
+            <div class="flow-caption">縱深分段 · 由低信任到高信任</div>
+            <div class="flow-stack">
+              <div class="layer"><span class="layer-name">使用者區</span><span>辦公 PC · 最低信任 · 僅允許出網與必要內網</span></div>
+              <div class="layer"><span class="layer-name">伺服器區</span><span>應用/DB · 禁止使用者區直連 · 經跳板或 API 閘道器</span></div>
+              <div class="layer"><span class="layer-name">管理區</span><span>Jump Host · 僅 IT 來源 · 全量日誌</span></div>
+              <div class="layer"><span class="layer-name">DMZ/OT</span><span>對外服務或工控 · 物理/邏輯隔離</span></div>
+            </div>
+          </div>
+          <div class="teach-block">
+            <h4>深入理解</h4>
+            <ul>
+              <li>Zero Trust 精神：<strong>預設不信任</strong>，每次存取都要驗證——分段是技術實現之一。</li>
+              <li>電信核心網／基地臺維運網段應與辦公網<strong>邏輯隔離</strong>——可用性事件代價極高。</li>
+              <li>圍堵時「微分段」可只封單一 VLAN／安全群組，比整段斷網影響小。</li>
+              <li>Hunt 查詢模板：「來源網段 X 不應連目的地網段 Y 的協定 Z」——需先有分段政策對照表。</li>
+            </ul>
+          </div>
+          <div class="example-box">
+            <span class="ex-label">實例</span>
+            <p>使用者 PC 突然 SMB 連入 DB 伺服器——若未分段：攻擊者橫向無阻；若已分段 + 防火牆日誌：Hunt 可在分鐘級發現「不該說話的網段互連」，並關聯 Day 2 的 T1021 橫向手法。</p>
+          </div>
+          <div class="pitfall"><strong>常見錯誤：</strong>有分段政策但防火牆日誌未進 SIEM 或未保留——分段只防不查，Hunt 仍盲。</div>
+          <div class="memo"><strong>記憶口訣：</strong>分段目標 = 對手不能「一臺進去橫掃全網」——<strong>區與區之間的流量必須有日誌</strong>。</div>
+        </div>
+      </div>
+
+      <div class="concept">
+        <h3>2. 防火牆／IDS／IPS</h3>
+        <p>三者常部署在一起，但<strong>角色不同</strong>——藍隊要分清楚「誰在擋、誰在報、誰在留日誌」：</p>
+        <ul>
+          <li><strong>防火牆：</strong>依政策允許／拒絕；提供連線允許與阻擋日誌</li>
+          <li><strong>IDS（入侵偵測）：</strong>偵測為主，告警；較少自動阻斷</li>
+          <li><strong>IPS（入侵防禦）：</strong>inline 可阻斷；需小心誤殺業務</li>
+        </ul>
+        <p class="why">「有擋＝有日誌」不總是真——要確認記錄層級、是否進 SIEM、是否被抽樣丟棄。Hunt 常發現「IPS 有告警但 SIEM 沒收到」的整合缺口。</p>
+        <div class="viz-block" data-enriched="1">
+          <table class="compare">
+            <tr><th>元件</th><th>主要角色</th><th>藍隊價值</th><th>注意</th></tr>
+            <tr><td>防火牆</td><td>按策略允許/拒絕</td><td>連線允許/阻斷日誌、政策稽核</td><td>確認日誌級別與 SIEM 接入</td></tr>
+            <tr><td>IDS</td><td>檢測告警，少阻斷</td><td>簽名/異常告警、威脅情報比對</td><td>加密流量內容不可見</td></tr>
+            <tr><td>IPS</td><td>檢測 + inline 阻斷</td><td>主動斷鏈、Kill Chain 早期終止</td><td>誤殺業務風險，需例外流程</td></tr>
+          </table>
+          <div class="teach-block">
+            <h4>深入理解</h4>
+            <ul>
+              <li>允許清單（Default Deny）優於拒絕清單——政策越緊，日誌越有意義。</li>
+              <li>HTTPS 流量內容 IDS/IPS 常看不到——需靠 SNI、JA3、行為量或 SSL 解密（若有）。</li>
+              <li>IPS 阻斷事件 = 高信心告警，SOC 應有專用 Playbook，Hunt 可事後查「被擋前是否已有漏網跡象」。</li>
+              <li>東西向（內網互連）防火牆日誌對橫向 Hunt 的價值，常大於南北向邊界。</li>
+            </ul>
+          </div>
+          <div class="example-box">
+            <span class="ex-label">實例</span>
+            <p>IPS 阻斷 C2 連線同時產生告警——SOC 可立即升級；若僅防火牆「默許 outbound 443」且無 IDS：惡意 HTTPS C2 可能完全無簽名命中，只能靠 DNS/Proxy 或 EDR 網路事件補位。</p>
+          </div>
+          <div class="pitfall"><strong>常見錯誤：</strong>過度依賴 IPS 簽名——無檔案、加密 C2、LOLBins 常無簽名命中，仍需行為分析。</div>
+          <div class="memo"><strong>記憶口訣：</strong>防火牆記「誰連誰」、IDS/IPS 記「像不像攻擊」——兩者日誌要<strong>都進 SIEM</strong>。</div>
+        </div>
+      </div>
+
+      <div class="concept">
+        <h3>3. DNS 與 Proxy 日誌</h3>
+        <p>DNS 與 Proxy（SWG）是 CHT 獵捕／追蹤的<strong>第一入口</strong>——多數 C2 與釣魚最終會在「主機 ↔ 外部域名/URL」留下關係。</p>
+        <ul>
+          <li><strong>DNS：</strong>惡意網域、DGA、隧道跡象、異常查詢量、新罕見域名、NXDOMAIN 暴增</li>
+          <li><strong>Proxy／SWG：</strong>URL 分類、使用者→目的地、下載型別、TLS 目的 SNI（視產品）</li>
+        </ul>
+        <p class="why">Day 2 Diamond Model 的 Infrastructure 頂點，常靠 DNS/Proxy 在內部驗證「我們是否也有 Victim 特徵」。</p>
+        <div class="viz-block" data-enriched="1">
+          <table class="compare">
+            <tr><th>日誌型別</th><th>擅長發現</th><th>CTI/Hunt 用法</th><th>限制</th></tr>
+            <tr><td>DNS</td><td>DGA、隧道、罕見域名、NXDOMAIN 暴增</td><td>聚類 C2 基礎設施、同域名多受害者</td><td>加密 DNS（DoH/DoT）可能繞過企業 DNS</td></tr>
+            <tr><td>Proxy/SWG</td><td>URL 分類、使用者→目的地、下載型別</td><td>釣魚落地頁、惡意檔案下載鏈</td><td>未走 Proxy 的流量看不到</td></tr>
+          </table>
+          <div class="teach-block">
+            <h4>深入理解</h4>
+            <ul>
+              <li>DNS 隧道特徵：單主機對同一域名<strong>大量唯一子域</strong>查詢、TXT 記錄異常。</li>
+              <li>Proxy 日誌要關<strong>使用者身分</strong>欄位——比純 IP 更易關聯 AD 帳號。</li>
+              <li>CTI 發布域名 IOC 後，Hunt 應查歷史 DNS（保留期決定能回溯多久）。</li>
+              <li>新註冊域名（NRD）+ 財務/HR 使用者存取 = 高優先釣魚線索。</li>
+            </ul>
+          </div>
+          <div class="example-box">
+            <span class="ex-label">實例</span>
+            <div class="ex-grid">
+              <div class="ex-item"><strong>DNS</strong>單主機每小時查詢 500+ 隨機子域 → 疑似 DNS 隧道；Hunt 交叉 EDR 該主機是否有 dnscmd/異常程序。</div>
+              <div class="ex-item"><strong>Proxy</strong>財務使用者存取剛註冊的 .zip 下載站 → 釣魚後階段；CTI 可將同 URL 聚類給其他 Victim 比對。</div>
+            </div>
+          </div>
+          <div class="memo"><strong>記憶口訣：</strong>C2 與釣魚幾乎總在 DNS 或 Proxy 留下「主機↔外部」關係——<strong>追蹤基礎設施的第一入口</strong>。</div>
+        </div>
+      </div>
+
+      <div class="concept">
+        <h3>4. NetFlow／IPFIX vs PCAP</h3>
+        <p>兩者回答不同粒度的問題——選錯工具會浪費時間或漏掉證據：</p>
+        <ul>
+          <li><strong>NetFlow／IPFIX：</strong>誰跟誰、多久、多少位元組、協定／埠；輕量、適合長期保存與掃描／外洩量能異常</li>
+          <li><strong>PCAP：</strong>完整封包內容；適合協定重建、惡意內容、精準鑑識；成本高、難長期全抓</li>
+        </ul>
+        <p class="why">決策口訣：先問「我需要 payload 嗎？」——Hunt 日常 80% 用 Flow/日誌即可；IR 鑑識階段才常需 PCAP。</p>
+        <div class="viz-block" data-enriched="1">
+          <div class="flow">
+            <div class="flow-caption">NetFlow vs PCAP 選型決策</div>
+            <div class="flow-row">
+              <div class="flow-step">需要 payload？</div>
+              <span class="flow-arrow">→</span>
+              <div class="flow-step">否 → NetFlow<br/><small>who/when/how much</small></div>
+              <span class="flow-arrow">／</span>
+              <div class="flow-step em">是 → PCAP<br/><small>what exactly</small></div>
+            </div>
+          </div>
+          <table class="compare">
+            <tr><th>情境</th><th>建議工具</th><th>理由</th></tr>
+            <tr><td>內網主機對外異常大量上傳</td><td>NetFlow</td><td>查 who/when/how much 即可升級</td></tr>
+            <tr><td>還原 HTTP body 惡意指令碼</td><td>PCAP</td><td>需要 payload 內容</td></tr>
+            <tr><td>長期 Beacon 偵測（固定間隔小流量）</td><td>NetFlow</td><td>輕量、可保留數月</td></tr>
+            <tr><td>法庭級鑑識、協定細節</td><td>PCAP</td><td>完整證據鏈</td></tr>
+          </table>
+          <div class="teach-block">
+            <h4>深入理解</h4>
+            <ul>
+              <li>NetFlow 看到「有連線」，看不到「連線裡說了什麼」——加密流量尤其如此。</li>
+              <li>PCAP 擷取要<strong>縮小時間窗與主機範圍</strong>——先靠 Flow 定位，再定點抓包。</li>
+              <li>電信骨幹流量巨大——全量 PCAP 不現實；Flow + 抽樣 PCAP 是務實架構。</li>
+              <li>Day 3 作業寫的「各日誌回答什麼問題」今天對照——這是 Hunt 選資料源的決策樹。</li>
+            </ul>
+          </div>
+          <div class="example-box">
+            <span class="ex-label">實例</span>
+            <div class="ex-grid">
+              <div class="ex-item"><strong>NetFlow 夠用</strong>內網主機對外 500MB 異常上傳 → 查 who/when/how much 即可升級 IR，不必先抓 PCAP。</div>
+              <div class="ex-item"><strong>必須 PCAP</strong>需還原 C2 自訂協議指令內容做 YARA/特徵提取 → 縮小至 15 分鐘時間窗 + 單一主機後封包擷取。</div>
+            </div>
+          </div>
+          <div class="pitfall"><strong>常見錯誤：</strong>一發現異常就要求全網 PCAP——儲存與分析成本爆炸；應先用 Flow 縮小範圍。</div>
+          <div class="memo"><strong>記憶口訣：</strong>先問「我需要 payload 嗎？」——不需要用 Flow，需要還原對話或惡意內容再上 PCAP（<strong>縮小範圍</strong>）。</div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>獵捕／追蹤對照</h2>
+      <div class="panel">
+        <p>Day 4 是 CHT 獵捕／追蹤的<strong>核心資料源</strong>日——兩組日常都離不開 DNS/Proxy/Flow：</p>
+        <table class="compare">
+          <tr><th>今日主題</th><th>獵捕組（Hunt）</th><th>追蹤隊（CTI）</th></tr>
+          <tr><td>分段</td><td>查「違反分段政策」的東西向流量；圍堵建議精準到 VLAN/安全群組</td><td>情報中「對手偏好扁平網路 Victim」→ 提醒架構風險</td></tr>
+          <tr><td>FW/IDS/IPS</td><td>關聯 IPS 告警與 EDR/AD 日誌；查「被擋前的漏網連線」</td><td>比對 IOC 與 IPS 簽名覆蓋；產出「需手動 Hunt 的 gap 清單」</td></tr>
+          <tr><td>DNS/Proxy</td><td>日常主力：Rare Domain、Beacon、NRD+敏感使用者；驗證 CTI 域名 IOC</td><td>從外部情報提取 Infrastructure → 發布域名/URL IOC 叢集供 Hunt 回溯</td></tr>
+          <tr><td>NetFlow vs PCAP</td><td>80% 查詢用 Flow；發現異常後決定是否請 IR 做定點 PCAP</td><td>評估 C2 協議是否需要 payload 級分析 → 指導 Hunt 選型</td></tr>
+        </table>
+        <div class="memo"><strong>協作範例：</strong>CTI 發布 C2 域名叢集 → Hunt 查 DNS/Proxy 90 天歷史 → 命中主機交 SOC 初判 + EDR 深查 → 需協定細節時 IR 定點 PCAP。</div>
+      </div>
+    </section>
+
+    <section>
+      <h2>課堂活動</h2>
+      <div class="panel">
+        <ol>
+          <li>給情境（疑似資料外洩／內網掃描／C2 Beacon），選 NetFlow 或 PCAP 並說明理由——對照今日決策樹。</li>
+          <li>設計「使用者網段 → 伺服器網段」防火牆日誌<strong>最少應記錄欄位</strong>清單（src/dst/port/action/time…）。</li>
+          <li>DNS 異常腦力激盪：列出 5 種「看起來怪」的查詢模式，並標註 Hunt 還需交叉哪個資料源。</li>
+        </ol>
+      </div>
+    </section>
+
+    <section>
+      <h2>關鍵詞</h2>
+      <div class="tag-row">
+        <span class="tag">Segmentation</span><span class="tag">Firewall</span><span class="tag">IDS/IPS</span>
+        <span class="tag">DNS Logging</span><span class="tag">Proxy</span><span class="tag">NetFlow</span><span class="tag">PCAP</span>
+      </div>
+    </section>
+
+    <section>
+      <h2>自評清單</h2>
+      <ul class="checklist">
+        <li>能區分 IDS 與 IPS</li>
+        <li>能說 DNS 日誌對 CTI／Hunt 的一項價值</li>
+        <li>能判斷何時該上 PCAP</li>
+        <li>能解釋分段如何幫助應變圍堵</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>作業</h2>
+      <div class="note">查（或回憶）什麼是 Run Key、排程工作、Windows 服務、WMI 訂閱——各用 2 句話說明「常駐用途」與「可能日誌／產物」。明日 Day 5 使用。</div>
+    </section>
+
+    <div class="pager">
+      <a href="day-03.html">← Day 3</a>
+      <a href="day-05.html">Day 5 端點防禦 →</a>
+    </div>
+    <p class="footer">#01 藍隊概論 · Day 4／10 · CHT 網路獵捕組／追蹤隊</p>
+  </div>
+</body>
+</html>

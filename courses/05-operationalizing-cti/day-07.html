@@ -1,0 +1,1423 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="format-detection" content="telephone=no" />
+  <title>Day 7 · 報告轉行動 · #05</title>
+  <!-- cht-inline-css: 雲端／手機單檔可讀；來源 styles.css -->
+  <style id="cht-inline-css">
+:root {
+  --bg: #0f1419;
+  --bg-elevated: #1a222d;
+  --bg-soft: #243041;
+  --border: #2f3d4f;
+  --text: #e8eef4;
+  --muted: #8b9cb0;
+  --accent: #3d9cf0;
+  --accent-soft: rgba(61, 156, 240, 0.14);
+  --foundational: #3db88a;
+  --intermediate: #e0a03c;
+  --advanced: #e06b6b;
+  --ot: #9b7bed;
+  --radius: 12px;
+  --font: "Segoe UI", "PingFang TC", "PingFang SC", "Microsoft JhengHei", "Microsoft YaHei", "Noto Sans TC", sans-serif;
+  --mono: "Cascadia Code", "Consolas", "Courier New", monospace;
+  --pad-x: clamp(0.85rem, 3.5vw, 1.25rem);
+  --touch: 2.75rem;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font);
+  background:
+    radial-gradient(1200px 600px at 10% -10%, rgba(61, 156, 240, 0.12), transparent 55%),
+    radial-gradient(900px 500px at 100% 0%, rgba(61, 184, 138, 0.08), transparent 50%),
+    var(--bg);
+  color: var(--text);
+  line-height: 1.65;
+  min-height: 100vh;
+  overflow-x: hidden;
+  padding-left: env(safe-area-inset-left, 0);
+  padding-right: env(safe-area-inset-right, 0);
+  padding-bottom: env(safe-area-inset-bottom, 0);
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+img,
+svg,
+video {
+  max-width: 100%;
+  height: auto;
+}
+
+a:focus-visible,
+.day-nav a:focus-visible,
+.pager a:focus-visible,
+.course-row:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.wrap {
+  width: min(1080px, 100%);
+  margin: 0 auto;
+  padding: 1.25rem var(--pad-x) calc(3.5rem + env(safe-area-inset-bottom, 0));
+  max-width: 100%;
+}
+
+.topnav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.25rem;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 0 1.5rem;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 2rem;
+}
+
+.brand {
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.brand span {
+  color: var(--accent);
+}
+
+.nav-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+  font-size: 0.92rem;
+}
+
+.nav-links a {
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.nav-links a:hover {
+  color: var(--text);
+}
+
+.hero {
+  margin-bottom: 2.5rem;
+}
+
+.hero .eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+  margin-bottom: 0.75rem;
+}
+
+.badge {
+  display: inline-block;
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.badge.foundational {
+  background: rgba(61, 184, 138, 0.15);
+  color: var(--foundational);
+}
+
+.badge.intermediate {
+  background: rgba(224, 160, 60, 0.15);
+  color: var(--intermediate);
+}
+
+.badge.advanced {
+  background: rgba(224, 107, 107, 0.15);
+  color: var(--advanced);
+}
+
+.badge.ot {
+  background: rgba(155, 123, 237, 0.15);
+  color: var(--ot);
+}
+
+h1 {
+  font-size: clamp(1.75rem, 3vw, 2.4rem);
+  line-height: 1.25;
+  margin: 0 0 0.75rem;
+  font-weight: 700;
+}
+
+.subtitle {
+  color: var(--muted);
+  font-size: 1.05rem;
+  max-width: 52rem;
+  margin: 0;
+}
+
+.meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 0.85rem;
+  margin: 1.75rem 0 0;
+}
+
+.meta-card {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0.9rem 1rem;
+}
+
+.meta-card .label {
+  display: block;
+  color: var(--muted);
+  font-size: 0.78rem;
+  margin-bottom: 0.25rem;
+}
+
+.meta-card .value {
+  font-weight: 600;
+  font-size: 0.98rem;
+}
+
+section {
+  margin: 2.25rem 0;
+}
+
+section h2 {
+  font-size: 1.25rem;
+  margin: 0 0 1rem;
+  padding-bottom: 0.55rem;
+  border-bottom: 1px solid var(--border);
+}
+
+section h3 {
+  font-size: 1.02rem;
+  margin: 1.25rem 0 0.5rem;
+}
+
+.panel {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.15rem 1.25rem;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.panel + .panel {
+  margin-top: 0.85rem;
+}
+
+ul,
+ol {
+  margin: 0.4rem 0 0;
+  padding-left: 1.25rem;
+}
+
+li {
+  margin: 0.35rem 0;
+}
+
+li::marker {
+  color: var(--accent);
+}
+
+.day-list {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.day {
+  display: grid;
+  grid-template-columns: 4.5rem 1fr;
+  gap: 1rem;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem 1.1rem;
+}
+
+.day .n {
+  font-family: var(--mono);
+  font-size: 0.85rem;
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.day h3 {
+  margin: 0 0 0.35rem;
+  font-size: 0.98rem;
+}
+
+.day p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+.tag-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-top: 0.75rem;
+}
+
+.tag {
+  font-size: 0.78rem;
+  padding: 0.2rem 0.55rem;
+  border-radius: 6px;
+  background: var(--bg-soft);
+  color: var(--muted);
+  border: 1px solid var(--border);
+}
+
+.two-col {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 0.85rem;
+}
+
+.note {
+  border-left: 3px solid var(--accent);
+  background: var(--accent-soft);
+  padding: 0.9rem 1rem;
+  border-radius: 0 var(--radius) var(--radius) 0;
+  color: var(--text);
+  font-size: 0.95rem;
+}
+
+.pager {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 3rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--border);
+}
+
+.pager a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.65rem 1rem;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  text-decoration: none;
+  font-size: 0.9rem;
+}
+
+.pager a:hover {
+  border-color: var(--accent);
+  text-decoration: none;
+}
+
+.footer {
+  margin-top: 2.5rem;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+/* Index */
+.timeline {
+  display: grid;
+  gap: 0.7rem;
+}
+
+.course-row {
+  display: grid;
+  grid-template-columns: 3rem 1fr auto;
+  gap: 1rem;
+  align-items: center;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem 1.15rem;
+  text-decoration: none;
+  color: inherit;
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+
+.course-row:hover {
+  border-color: var(--accent);
+  transform: translateY(-1px);
+  text-decoration: none;
+}
+
+.course-row .num {
+  font-family: var(--mono);
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.course-row h3 {
+  margin: 0.2rem 0 0.15rem;
+  font-size: 1rem;
+}
+
+.course-row .en {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.course-row .when {
+  text-align: right;
+  font-size: 0.85rem;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1rem 0 1.5rem;
+}
+
+.filters span {
+  font-size: 0.8rem;
+  color: var(--muted);
+  padding: 0.35rem 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+}
+
+.concept {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.1rem 1.2rem;
+  margin: 0.75rem 0;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.concept h3 {
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
+  color: var(--accent);
+}
+
+.concept p {
+  margin: 0.4rem 0;
+  color: var(--text);
+}
+
+.concept .why {
+  color: var(--muted);
+  font-size: 0.92rem;
+  border-top: 1px dashed var(--border);
+  margin-top: 0.75rem;
+  padding-top: 0.65rem;
+}
+
+.checklist {
+  list-style: none;
+  padding-left: 0;
+}
+
+.checklist li {
+  position: relative;
+  padding: 0.45rem 0.5rem 0.45rem 1.85rem;
+  margin: 0.25rem 0;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.checklist li::before {
+  content: "☐";
+  position: absolute;
+  left: 0.65rem;
+  color: var(--accent);
+}
+
+.schedule-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+}
+
+.schedule-table th,
+.schedule-table td {
+  border: 1px solid var(--border);
+  padding: 0.65rem 0.75rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+.schedule-table th {
+  background: var(--bg-soft);
+  color: var(--muted);
+  font-weight: 600;
+  width: 6.5rem;
+}
+
+.day-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 1rem 0 0;
+}
+
+.day-nav a {
+  display: inline-block;
+  min-width: 2.4rem;
+  text-align: center;
+  padding: 0.35rem 0.5rem;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 0.82rem;
+  font-family: var(--mono);
+}
+
+.day-nav a:hover,
+.day-nav a.current {
+  border-color: var(--accent);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.day-nav a.current {
+  background: var(--accent-soft);
+}
+
+/* —— 視覺化：實例、流程、記憶卡 —— */
+.viz-block {
+  margin-top: 1rem;
+  display: grid;
+  gap: 0.75rem;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.example-box {
+  background: rgba(61, 184, 138, 0.08);
+  border: 1px solid rgba(61, 184, 138, 0.35);
+  border-radius: 10px;
+  padding: 0.85rem 1rem;
+}
+
+.example-box .ex-label {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--foundational);
+  margin-bottom: 0.45rem;
+}
+
+.example-box p {
+  margin: 0.35rem 0;
+  font-size: 0.92rem;
+}
+
+.example-box .ex-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 0.55rem;
+  margin-top: 0.55rem;
+}
+
+.example-box .ex-item {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.55rem 0.65rem;
+  font-size: 0.88rem;
+}
+
+.example-box .ex-item strong {
+  display: block;
+  color: var(--accent);
+  font-size: 0.78rem;
+  margin-bottom: 0.2rem;
+}
+
+.flow {
+  background: var(--bg-soft);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.9rem 0.85rem;
+  overflow-x: auto;
+}
+
+.flow .flow-caption {
+  font-size: 0.78rem;
+  color: var(--muted);
+  margin-bottom: 0.65rem;
+  font-weight: 600;
+}
+
+.flow-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 0.35rem;
+  justify-content: flex-start;
+}
+
+.flow-step {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.55rem 0.7rem;
+  min-width: 5.5rem;
+  max-width: 9.5rem;
+  flex: 1 1 auto;
+  text-align: center;
+  font-size: 0.82rem;
+  line-height: 1.35;
+}
+
+.flow-step .n {
+  display: block;
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  color: var(--accent);
+  margin-bottom: 0.2rem;
+}
+
+.flow-step.em {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.flow-arrow {
+  display: flex;
+  align-items: center;
+  color: var(--muted);
+  font-size: 1.1rem;
+  padding: 0 0.1rem;
+  flex: 0 0 auto;
+}
+
+.flow-stack {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.layer {
+  display: grid;
+  grid-template-columns: 6.5rem 1fr;
+  gap: 0.6rem;
+  align-items: center;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.45rem 0.65rem;
+  font-size: 0.88rem;
+}
+
+.layer .layer-name {
+  font-weight: 700;
+  font-size: 0.8rem;
+  color: var(--accent);
+  text-align: center;
+  padding: 0.35rem;
+  background: var(--accent-soft);
+  border-radius: 6px;
+}
+
+.triad {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.55rem;
+}
+
+.triad-card {
+  text-align: center;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.75rem 0.5rem;
+}
+
+.triad-card .letter {
+  width: 2.4rem;
+  height: 2.4rem;
+  margin: 0 auto 0.45rem;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 1.1rem;
+  color: #0f1419;
+}
+
+.triad-card.c .letter { background: #3d9cf0; }
+.triad-card.i .letter { background: #e0a03c; }
+.triad-card.a .letter { background: #3db88a; }
+
+.triad-card .name {
+  font-weight: 700;
+  font-size: 0.85rem;
+  margin-bottom: 0.25rem;
+}
+
+.triad-card .desc {
+  font-size: 0.78rem;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+.role-map {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 0.5rem;
+}
+
+.role-chip {
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  padding: 0.65rem 0.7rem;
+  background: var(--bg-elevated);
+  font-size: 0.85rem;
+}
+
+.role-chip .who {
+  font-weight: 700;
+  color: var(--accent);
+  margin-bottom: 0.25rem;
+  font-size: 0.9rem;
+}
+
+.role-chip .do {
+  color: var(--muted);
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+
+.memo {
+  border-left: 3px solid var(--intermediate);
+  background: rgba(224, 160, 60, 0.1);
+  padding: 0.65rem 0.85rem;
+  border-radius: 0 8px 8px 0;
+  font-size: 0.9rem;
+}
+
+.memo strong {
+  color: var(--intermediate);
+}
+
+.teach-block {
+  margin: 0.75rem 0 0;
+  padding: 0.85rem 1rem;
+  background: rgba(61, 156, 240, 0.07);
+  border: 1px dashed var(--border);
+  border-radius: 10px;
+  font-size: 0.92rem;
+}
+
+.teach-block h4 {
+  margin: 0 0 0.45rem;
+  font-size: 0.88rem;
+  color: var(--accent);
+}
+
+.teach-block ul {
+  margin: 0.35rem 0 0;
+}
+
+.chart-bars {
+  display: grid;
+  gap: 0.45rem;
+  margin-top: 0.5rem;
+}
+
+.chart-bar-row {
+  display: grid;
+  grid-template-columns: 6.5rem 1fr 2.5rem;
+  gap: 0.5rem;
+  align-items: center;
+  font-size: 0.82rem;
+}
+
+.chart-bar-track {
+  height: 0.65rem;
+  background: var(--bg);
+  border-radius: 999px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+
+.chart-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent), var(--foundational));
+  border-radius: 999px;
+}
+
+.chart-bar-row .pct {
+  font-family: var(--mono);
+  color: var(--muted);
+  text-align: right;
+}
+
+.pitfall {
+  margin-top: 0.65rem;
+  padding: 0.65rem 0.85rem;
+  border-radius: 8px;
+  border: 1px solid rgba(224, 107, 107, 0.35);
+  background: rgba(224, 107, 107, 0.08);
+  font-size: 0.9rem;
+}
+
+.pitfall strong {
+  color: var(--advanced);
+}
+
+.compare {
+  width: 100%;
+  min-width: 32rem;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+  margin-top: 0.5rem;
+}
+
+@media (min-width: 821px) {
+  .compare {
+    min-width: 0;
+  }
+}
+
+.compare th,
+.compare td {
+  border: 1px solid var(--border);
+  padding: 0.5rem 0.6rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+.compare th {
+  background: var(--bg-soft);
+  color: var(--muted);
+  font-weight: 600;
+}
+
+/* —— 平板（≤1024px） —— */
+@media (max-width: 1024px) {
+  .wrap {
+    padding-top: 1rem;
+  }
+
+  .meta-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .two-col {
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  }
+
+  .role-map {
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  }
+
+  .day-nav a {
+    min-width: var(--touch);
+    min-height: var(--touch);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.45rem 0.55rem;
+  }
+
+  .pager a {
+    min-height: var(--touch);
+  }
+
+  .nav-links a {
+    padding: 0.35rem 0.15rem;
+    min-height: 2.4rem;
+    display: inline-flex;
+    align-items: center;
+  }
+}
+
+/* —— 小平板／大手機（≤820px） —— */
+@media (max-width: 820px) {
+  h1 {
+    font-size: clamp(1.45rem, 5.5vw, 1.9rem);
+  }
+
+  .subtitle {
+    font-size: 0.98rem;
+  }
+
+  section {
+    margin: 1.6rem 0;
+  }
+
+  section h2 {
+    font-size: 1.12rem;
+  }
+
+  .panel,
+  .concept {
+    padding: 0.95rem 1rem;
+  }
+
+  .triad {
+    grid-template-columns: 1fr;
+  }
+
+  .layer {
+    grid-template-columns: 1fr;
+  }
+
+  .day {
+    grid-template-columns: 1fr;
+    gap: 0.35rem;
+  }
+
+  .course-row {
+    grid-template-columns: 2.5rem 1fr;
+    gap: 0.75rem;
+    padding: 0.9rem 1rem;
+  }
+
+  .course-row .when {
+    grid-column: 2;
+    text-align: left;
+    white-space: normal;
+  }
+
+  .chart-bar-row {
+    grid-template-columns: minmax(0, 1fr) 2.4rem;
+    grid-template-areas:
+      "label pct"
+      "bar bar";
+  }
+
+  .chart-bar-row > span:first-child {
+    grid-area: label;
+    font-size: 0.8rem;
+  }
+
+  .chart-bar-row .chart-bar-track {
+    grid-area: bar;
+  }
+
+  .chart-bar-row .pct {
+    grid-area: pct;
+  }
+
+  .flow-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .flow-step {
+    max-width: none;
+    width: 100%;
+    min-width: 0;
+    text-align: left;
+  }
+
+  .flow-arrow {
+    justify-content: center;
+    transform: rotate(90deg);
+    padding: 0.1rem 0;
+    font-size: 0.95rem;
+  }
+
+  .example-box .ex-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .day-nav {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: rgba(15, 20, 25, 0.94);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    padding: 0.55rem 0.15rem;
+    margin: 0.85rem -0.15rem 0;
+    border-bottom: 1px solid var(--border);
+    gap: 0.35rem;
+  }
+
+  .topnav {
+    gap: 0.5rem 0.75rem;
+    padding-bottom: 1rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .brand {
+    font-size: 0.95rem;
+  }
+
+  .nav-links {
+    width: 100%;
+    gap: 0.55rem 0.85rem;
+    font-size: 0.88rem;
+  }
+}
+
+/* —— 手機（≤640px） —— */
+@media (max-width: 640px) {
+  .wrap {
+    padding-top: 0.75rem;
+    padding-bottom: calc(2.75rem + env(safe-area-inset-bottom, 0));
+  }
+
+  .meta-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .meta-card .value {
+    font-size: 0.95rem;
+    line-height: 1.4;
+  }
+
+  .schedule-table,
+  .schedule-table tbody,
+  .schedule-table tr,
+  .schedule-table th,
+  .schedule-table td {
+    display: block;
+    width: 100%;
+  }
+
+  .schedule-table thead {
+    display: none;
+  }
+
+  .schedule-table tr {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin-bottom: 0.65rem;
+    overflow: hidden;
+  }
+
+  .schedule-table th {
+    width: 100%;
+    border: none;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg-soft);
+    padding: 0.55rem 0.75rem;
+  }
+
+  .schedule-table td {
+    border: none;
+    padding: 0.7rem 0.75rem 0.85rem;
+  }
+
+  .compare {
+    min-width: 28rem;
+    font-size: 0.82rem;
+  }
+
+  .compare th,
+  .compare td {
+    padding: 0.45rem 0.5rem;
+  }
+
+  .pager {
+    flex-direction: column;
+  }
+
+  .pager a {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .hero {
+    margin-bottom: 1.5rem;
+  }
+
+  .hero .eyebrow {
+    flex-wrap: wrap;
+    line-height: 1.5;
+  }
+
+  .badge {
+    white-space: normal;
+    line-height: 1.3;
+  }
+
+  .note,
+  .memo,
+  .pitfall,
+  .teach-block {
+    font-size: 0.9rem;
+  }
+
+  .teach-block,
+  .example-box {
+    padding: 0.75rem 0.85rem;
+  }
+
+  ul,
+  ol {
+    padding-left: 1.1rem;
+  }
+
+  .course-row h3 {
+    font-size: 0.95rem;
+  }
+
+  .filters {
+    gap: 0.4rem;
+  }
+
+  .filters span {
+    font-size: 0.75rem;
+    padding: 0.3rem 0.55rem;
+  }
+}
+
+/* —— 超窄螢幕（≤400px） —— */
+@media (max-width: 400px) {
+  .day-nav a {
+    min-width: 2.45rem;
+    min-height: 2.45rem;
+    font-size: 0.78rem;
+  }
+
+  .compare {
+    min-width: 24rem;
+  }
+
+  h1 {
+    font-size: 1.35rem;
+  }
+}
+
+/* 平板橫向：維持 triad 三欄 */
+@media (min-width: 641px) and (max-width: 1024px) and (orientation: landscape) {
+  .triad {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media print {
+  body {
+    background: #fff;
+    color: #111;
+    overflow: visible;
+  }
+
+  .topnav,
+  .day-nav,
+  .pager {
+    position: static;
+  }
+
+  .wrap {
+    width: 100%;
+    max-width: none;
+    padding: 0;
+  }
+
+  .panel,
+  .concept,
+  .course-row {
+    break-inside: avoid;
+  }
+}
+
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <nav class="topnav">
+      <a class="brand" href="../index.html">CHT <span>Hunt / Track</span></a>
+      <div class="nav-links">
+        <a href="day-06.html">← Day 6</a>
+        <a href="../05-operationalizing-cti.html">#05</a>
+        <a href="day-08.html">Day 8 →</a>
+      </div>
+    </nav>
+
+    <header class="hero">
+      <div class="eyebrow"><span class="badge intermediate">#05 Operationalizing CTI</span> · Day 42 · 行動包</div>
+      <h1>Day 7 · 報告轉行動</h1>
+      <p class="subtitle">系統拆解外部 APT／活動報告 → IOC／TTP／檢測／Hunt 四套包；標置信度與未驗證項，排出 72 小時可執行清單。</p>
+      <div class="day-nav">
+        <a href="day-01.html">D1</a><a href="day-02.html">D2</a><a href="day-03.html">D3</a><a href="day-04.html">D4</a>
+        <a href="day-05.html">D5</a><a href="day-06.html">D6</a><a class="current" href="day-07.html">D7</a>
+        <a href="day-08.html">D8</a><a href="day-09.html">D9</a><a href="day-10.html">D10</a>
+      </div>
+    </header>
+
+    <section>
+      <h2>本日目標</h2>
+      <div class="panel">
+        <ul>
+          <li>系統拆解外部 APT／勒索／活動報告</li>
+          <li>產出 IOC、TTP、檢測候選、Hunt 假設四套包</li>
+          <li>標註置信度與未驗證項（避免把推測當事實）</li>
+          <li>安排 72 小時行動清單（Owner／優先序／成功樣貌）</li>
+        </ul>
+      </div>
+    </section>
+
+    <section>
+      <h2>建議時段安排</h2>
+      <table class="schedule-table">
+        <tr><th>時段</th><td>內容</td></tr>
+        <tr><th>上午 1</th><td>報告解構方法：摘要／TTP／IOC／基建／歸因</td></tr>
+        <tr><th>上午 2</th><td>四套包模板精講與電信套用</td></tr>
+        <tr><th>下午 1</th><td>置信度標註工作坊（已驗證／待驗證／推測）</td></tr>
+        <tr><th>下午 2</th><td>拆真實報告＋排出 72h 清單</td></tr>
+        <tr><th>收斂</th><td>獵捕／追蹤對照；互評；作業</td></tr>
+      </table>
+    </section>
+
+    <section>
+      <h2>內容細節：解構、四套包、置信度與 72h</h2>
+
+      <div class="concept">
+        <h3>1. 報告解構方法</h3>
+        <p><strong>定義：</strong>把長篇公開報告拆成可入庫欄位：摘要一句、行為序列（TTP）、可觀測物（IOC）、基礎設施、歸因陳述——並分開「作者宣稱」與「我方可驗證」。</p>
+        <p class="why"><strong>為何重要：</strong>追蹤隊核心產值不是轉發 PDF，而是讓 SOC／Hunt／閘道在小時內能動。電信若只收藏報告，客服與 Jump 上的前序永遠追不上。</p>
+        <div class="viz-block" data-enriched="1">
+          <div class="flow">
+            <div class="flow-caption">解構五格</div>
+            <div class="flow-row">
+              <div class="flow-step"><span class="n">1</span>摘要</div>
+              <span class="flow-arrow">→</span>
+              <div class="flow-step"><span class="n">2</span>TTP</div>
+              <span class="flow-arrow">→</span>
+              <div class="flow-step em"><span class="n">3</span>IOC</div>
+              <span class="flow-arrow">→</span>
+              <div class="flow-step"><span class="n">4</span>基建</div>
+              <span class="flow-arrow">→</span>
+              <div class="flow-step em"><span class="n">5</span>歸因</div>
+            </div>
+          </div>
+          <div class="teach-block">
+            <h4>深入理解 · 怎麼讀才快</h4>
+            <ul>
+              <li>先讀：誰被打、怎麼進、要什麼、留下什麼</li>
+              <li>TTP：寫成「行為＋可能遙測」，不只貼 ATT&amp;CK 編號</li>
+              <li>IOC：記首次見／型別／是否共用基礎設施</li>
+              <li>歸因：預設「報告宣稱」，未交叉驗證不進高置信庫</li>
+              <li>對電信：標出是否涉及 VPN／Jump／客服／計費／供應鏈</li>
+            </ul>
+          </div>
+          <div class="example-box">
+            <span class="ex-label">實例 · 同業雙重勒索報告（骨架）</span>
+            <div class="ex-grid">
+              <div class="ex-item"><strong>摘要</strong>經漏洞進 Jump → 刪 VSS → 外傳 → 加密</div>
+              <div class="ex-item"><strong>TTP</strong>T1133／T1490／T1048／T1486（標推斷）</div>
+              <div class="ex-item"><strong>IOC</strong>C2 域、工具雜湊、勒索信主旨特徵</div>
+              <div class="ex-item"><strong>歸因</strong>報告稱家族 X——我方標「待驗證」</div>
+            </div>
+          </div>
+          <div class="pitfall"><strong>常見錯誤：</strong>只抽 IOC 忽略行為序列；或把行銷文案式歸因直接寫進長官簡報。</div>
+          <div class="memo"><strong>記憶口訣：</strong>解構＝<strong>一句摘要＋行為＋可觀測＋基建＋歸因分層</strong>。</div>
+        </div>
+      </div>
+
+      <div class="concept">
+        <h3>2. 四套包：IOC／TTP／檢測／Hunt</h3>
+        <p><strong>定義：</strong>同一份報告產出四種消費者格式——閘道／SIEM 要 IOC；分析要 TTP；Detection 要候選規則；Hunt 要可否定假設——一次做完，避免四處轉發原文。</p>
+        <p class="why"><strong>為何重要：</strong>格式轉換損耗是營運殺手：Hunt 收到一串 IP、SOC 收到沒有建議動作的長文，兩邊都動不了。</p>
+        <div class="viz-block" data-enriched="1">
+          <table class="compare">
+            <tr><th>套包</th><th>主要消費者</th><th>最少欄位</th></tr>
+            <tr><td>IOC 包</td><td>SOC／閘道／EDR</td><td>值、型別、置信、TTL、建議動作</td></tr>
+            <tr><td>TTP 包</td><td>CTI／IR／管理摘要</td><td>行為序列、ATT&amp;CK、資料依賴</td></tr>
+            <tr><td>檢測包</td><td>Detection 工程</td><td>邏輯草稿、預期 FP、資料來源</td></tr>
+            <tr><td>Hunt 包</td><td>獵捕組</td><td>可驗證假設、時間窗、三態結論欄</td></tr>
+          </table>
+          <div class="teach-block">
+            <h4>深入理解</h4>
+            <ul>
+              <li>四套包共用「報告 ID／日期／來源」方便追溯</li>
+              <li>檢測包至少 1 條對<strong>前序</strong>，不只結局（加密／勒索信）</li>
+              <li>Hunt 包必須寫「什麼樣貌算否定」</li>
+              <li>電信套用句：每包加「若在 CHT，先看哪些網段／帳號」</li>
+            </ul>
+          </div>
+          <div class="example-box">
+            <span class="ex-label">實例 · Hunt 包一句</span>
+            <p>「若對手在加密前刪 VSS，則過去 14 天客服 OU 應可見 vssadmin／對等；覆蓋足夠且零命中 → 暫否定此前序在本環境；若命中 → 擴查同主機外連與特權登入。」</p>
+          </div>
+          <div class="pitfall"><strong>常見錯誤：</strong>四套包其實是同一段複製貼上；或檢測候選無資料來源（寫了也無法落地）。</div>
+          <div class="memo"><strong>記憶口訣：</strong>四套包＝<strong>IOC 可擋、TTP 可述、檢測可寫、Hunt 可否定</strong>。</div>
+        </div>
+      </div>
+
+      <div class="concept">
+        <h3>3. 置信度與未驗證項</h3>
+        <p><strong>定義：</strong>每條抽出項標 High／Medium／Low（或已驗證／待驗證／推測），並單列「未驗證清單」——讓消費者知道哪些能立刻行動、哪些只能觀察。</p>
+        <p class="why"><strong>為何重要：</strong>未標置信的情報會被當成事實；標得過滿會製造 FP。電信閘道誤封的成本遠高於「晚一天再擋」。</p>
+        <div class="viz-block" data-enriched="1">
+          <div class="teach-block">
+            <h4>深入理解 · 三態標法</h4>
+            <ul>
+              <li><strong>已驗證：</strong>多源獨立或內部 Sighting 支持</li>
+              <li><strong>待驗證：</strong>單源可信報告，尚未內部交叉</li>
+              <li><strong>推測：</strong>作者推論／行銷語氣／證據不足</li>
+              <li>十個帳號轉同一文 ≠ 多源；仍是單源</li>
+              <li>歸因與 IOC 分開標——「工具雜湊 High、行為者 Low」很常見</li>
+            </ul>
+          </div>
+          <div class="example-box">
+            <span class="ex-label">實例 · 標註對照</span>
+            <div class="ex-grid">
+              <div class="ex-item"><strong>弱</strong>「確定是 APT-XX，請全面封鎖其基礎建設」</div>
+              <div class="ex-item"><strong>強</strong>「C2 域置信 Medium（單商源）；行為者推測；建議觀察清單＋Hunt，禁自動封 CDN IP」</div>
+            </div>
+          </div>
+          <div class="pitfall"><strong>常見錯誤：</strong>為了看起來專業全部標 High；或未驗證項藏在正文不單列，導致 L1 誤用。</div>
+          <div class="memo"><strong>記憶口訣：</strong>急報必標置信；<strong>未驗證單列</strong>，不混進封鎖清單。</div>
+        </div>
+      </div>
+
+      <div class="concept">
+        <h3>4. 72 小時行動清單</h3>
+        <p><strong>定義：</strong>報告落地後 72 小時內，依「影響×置信×可行性」排出誰做什麼、做到什麼樣算完成——超過 72h 仍無 Owner 的項，視為營運失敗。</p>
+        <p class="why"><strong>為何重要：</strong>情報時效短；沒有 72h 節奏，四套包會變成資料夾灰塵。電信重大活動窗口前，72h 清單就是備戰節奏。</p>
+        <div class="viz-block" data-enriched="1">
+          <div class="flow">
+            <div class="flow-caption">72h 優先漏斗</div>
+            <div class="flow-row">
+              <div class="flow-step"><span class="n">1</span>高置信高影響</div>
+              <span class="flow-arrow">→</span>
+              <div class="flow-step em"><span class="n">2</span>可立即驗證</div>
+              <span class="flow-arrow">→</span>
+              <div class="flow-step"><span class="n">3</span>需工程配合</div>
+              <span class="flow-arrow">→</span>
+              <div class="flow-step"><span class="n">4</span>觀察／淘汰</div>
+            </div>
+          </div>
+          <div class="teach-block">
+            <h4>深入理解 · 清單欄位</h4>
+            <ul>
+              <li>動作｜消費者｜Owner｜截止｜依賴｜成功樣貌｜回寫位置</li>
+              <li>前 24h：高置信 IOC 進觀察／封鎖決策、關鍵 Hunt 假設開跑</li>
+              <li>24–48h：檢測候選提交、資料缺口開票</li>
+              <li>48–72h：複審命中、更新置信、關掉無效項</li>
+            </ul>
+          </div>
+          <div class="example-box">
+            <span class="ex-label">實例 · 三條 72h 項（電信）</span>
+            <div class="ex-grid">
+              <div class="ex-item"><strong>T+4h</strong>SOC：C2 域進閘道決策佇列（CTI 陪審）</div>
+              <div class="ex-item"><strong>T+24h</strong>Hunt：客服 OU 刪 VSS 假設查詢＋三態結論</div>
+              <div class="ex-item"><strong>T+48h</strong>Detection：提交「短窗 MFA 疲勞」候選＋FP 評估</div>
+            </div>
+          </div>
+          <div class="pitfall"><strong>常見錯誤：</strong>清單只有「加強監控」無 Owner；或 72 項全標 P1，等於沒有優先序。</div>
+          <div class="memo"><strong>記憶口訣：</strong>72h＝<strong>少而狠＋有 Owner＋有成功樣貌</strong>。</div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>獵捕／追蹤對照</h2>
+      <div class="panel">
+        <table class="compare">
+          <tr><th>維度</th><th>獵捕 Hunt</th><th>追蹤 Track／CTI</th></tr>
+          <tr><td>讀報告</td><td>抓可驗證前序與資料依賴</td><td>解構五格、管置信與歸因紀律</td></tr>
+          <tr><td>主要產出</td><td>Hunt 包＋三態結論</td><td>四套包編排、IOC TTL、72h 協調</td></tr>
+          <tr><td>72h 角色</td><td>跑假設、回寫否定／命中</td><td>排優先、催 Owner、更新置信</td></tr>
+          <tr><td>失敗樣貌</td><td>假設不可否定、無時間窗</td><td>只轉 PDF、未驗證混進封鎖</td></tr>
+          <tr><td>電信價值</td><td>先查 Jump／客服／計費前序</td><td>對齊同業活動與法規溝通邊界</td></tr>
+        </table>
+        <div class="role-map" style="margin-top:1rem">
+          <div class="role-chip"><div class="who">CTI</div><div class="do">解構 · 四套包 · 置信 · 72h 主持</div></div>
+          <div class="role-chip"><div class="who">Hunt</div><div class="do">假設驗證 · 前序優先</div></div>
+          <div class="role-chip"><div class="who">Detection</div><div class="do">候選落地 · FP 評估</div></div>
+          <div class="role-chip"><div class="who">SOC</div><div class="do">IOC 消費 · 臨時規則</div></div>
+        </div>
+        <div class="memo"><strong>本日結語：</strong>好報告處理＝<strong>拆得動、分得出、標得清、72h 推得動</strong>。</div>
+      </div>
+    </section>
+
+    <section>
+      <h2>課堂活動</h2>
+      <div class="panel">
+        <ol>
+          <li>分組拆解 1 份教師指定報告：填解構五格（15 分）。</li>
+          <li>產出四套包精簡版（各半頁內）；互評「消費者能否直接用」。</li>
+          <li>將抽出項標三態置信；單列未驗證清單。</li>
+          <li>排出 ≤8 條的 72h 行動清單（含 Owner 與成功樣貌）。</li>
+        </ol>
+      </div>
+    </section>
+
+    <section>
+      <h2>關鍵詞</h2>
+      <div class="tag-row">
+        <span class="tag">Report Deconstruction</span><span class="tag">IOC Pack</span>
+        <span class="tag">TTP Pack</span><span class="tag">Detection Candidate</span>
+        <span class="tag">Hunt Hypothesis</span><span class="tag">Confidence</span>
+        <span class="tag">72h Action List</span>
+      </div>
+    </section>
+
+    <section>
+      <h2>自評清單</h2>
+      <ul class="checklist">
+        <li>能用五格解構一份外部報告</li>
+        <li>能產出可交接的四套包（非複製貼上）</li>
+        <li>能正確標置信並單列未驗證項</li>
+        <li>能排出有 Owner 的 72h 清單</li>
+        <li>能說明 Hunt 包「否定樣貌」長什麼樣</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>作業</h2>
+      <div class="note">
+        <strong>今日作業：</strong>提交四套包＋72h 清單修訂版（依互評意見）。<br/>
+        <strong>預習：</strong>內部情報回寫——IR／SOC 命中如何變成 Sightings；思考「事件結案後 IOC 何時該淘汰」。
+      </div>
+    </section>
+
+    <div class="pager">
+      <a href="day-06.html">← Day 6</a>
+      <a href="../05-operationalizing-cti.html">回 #05 課程首頁</a>
+      <a href="day-08.html">Day 8 →</a>
+    </div>
+    <p class="footer">#05 Operationalizing CTI · Day 7／10（課綱 Day 42）· CHT 網路獵捕組／追蹤隊</p>
+  </div>
+</body>
+</html>

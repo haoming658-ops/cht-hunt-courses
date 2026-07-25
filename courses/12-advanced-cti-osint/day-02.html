@@ -1,0 +1,1463 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="format-detection" content="telephone=no" />
+  <title>Day 2 · OSINT 方法 · #12</title>
+  <!-- cht-inline-css: 雲端／手機單檔可讀；來源 styles.css -->
+  <style id="cht-inline-css">
+:root {
+  --bg: #0f1419;
+  --bg-elevated: #1a222d;
+  --bg-soft: #243041;
+  --border: #2f3d4f;
+  --text: #e8eef4;
+  --muted: #8b9cb0;
+  --accent: #3d9cf0;
+  --accent-soft: rgba(61, 156, 240, 0.14);
+  --foundational: #3db88a;
+  --intermediate: #e0a03c;
+  --advanced: #e06b6b;
+  --ot: #9b7bed;
+  --radius: 12px;
+  --font: "Segoe UI", "PingFang TC", "PingFang SC", "Microsoft JhengHei", "Microsoft YaHei", "Noto Sans TC", sans-serif;
+  --mono: "Cascadia Code", "Consolas", "Courier New", monospace;
+  --pad-x: clamp(0.85rem, 3.5vw, 1.25rem);
+  --touch: 2.75rem;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font);
+  background:
+    radial-gradient(1200px 600px at 10% -10%, rgba(61, 156, 240, 0.12), transparent 55%),
+    radial-gradient(900px 500px at 100% 0%, rgba(61, 184, 138, 0.08), transparent 50%),
+    var(--bg);
+  color: var(--text);
+  line-height: 1.65;
+  min-height: 100vh;
+  overflow-x: hidden;
+  padding-left: env(safe-area-inset-left, 0);
+  padding-right: env(safe-area-inset-right, 0);
+  padding-bottom: env(safe-area-inset-bottom, 0);
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+img,
+svg,
+video {
+  max-width: 100%;
+  height: auto;
+}
+
+a:focus-visible,
+.day-nav a:focus-visible,
+.pager a:focus-visible,
+.course-row:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.wrap {
+  width: min(1080px, 100%);
+  margin: 0 auto;
+  padding: 1.25rem var(--pad-x) calc(3.5rem + env(safe-area-inset-bottom, 0));
+  max-width: 100%;
+}
+
+.topnav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.25rem;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 0 1.5rem;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 2rem;
+}
+
+.brand {
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.brand span {
+  color: var(--accent);
+}
+
+.nav-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+  font-size: 0.92rem;
+}
+
+.nav-links a {
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.nav-links a:hover {
+  color: var(--text);
+}
+
+.hero {
+  margin-bottom: 2.5rem;
+}
+
+.hero .eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+  margin-bottom: 0.75rem;
+}
+
+.badge {
+  display: inline-block;
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.badge.foundational {
+  background: rgba(61, 184, 138, 0.15);
+  color: var(--foundational);
+}
+
+.badge.intermediate {
+  background: rgba(224, 160, 60, 0.15);
+  color: var(--intermediate);
+}
+
+.badge.advanced {
+  background: rgba(224, 107, 107, 0.15);
+  color: var(--advanced);
+}
+
+.badge.ot {
+  background: rgba(155, 123, 237, 0.15);
+  color: var(--ot);
+}
+
+h1 {
+  font-size: clamp(1.75rem, 3vw, 2.4rem);
+  line-height: 1.25;
+  margin: 0 0 0.75rem;
+  font-weight: 700;
+}
+
+.subtitle {
+  color: var(--muted);
+  font-size: 1.05rem;
+  max-width: 52rem;
+  margin: 0;
+}
+
+.meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 0.85rem;
+  margin: 1.75rem 0 0;
+}
+
+.meta-card {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0.9rem 1rem;
+}
+
+.meta-card .label {
+  display: block;
+  color: var(--muted);
+  font-size: 0.78rem;
+  margin-bottom: 0.25rem;
+}
+
+.meta-card .value {
+  font-weight: 600;
+  font-size: 0.98rem;
+}
+
+section {
+  margin: 2.25rem 0;
+}
+
+section h2 {
+  font-size: 1.25rem;
+  margin: 0 0 1rem;
+  padding-bottom: 0.55rem;
+  border-bottom: 1px solid var(--border);
+}
+
+section h3 {
+  font-size: 1.02rem;
+  margin: 1.25rem 0 0.5rem;
+}
+
+.panel {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.15rem 1.25rem;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.panel + .panel {
+  margin-top: 0.85rem;
+}
+
+ul,
+ol {
+  margin: 0.4rem 0 0;
+  padding-left: 1.25rem;
+}
+
+li {
+  margin: 0.35rem 0;
+}
+
+li::marker {
+  color: var(--accent);
+}
+
+.day-list {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.day {
+  display: grid;
+  grid-template-columns: 4.5rem 1fr;
+  gap: 1rem;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem 1.1rem;
+}
+
+.day .n {
+  font-family: var(--mono);
+  font-size: 0.85rem;
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.day h3 {
+  margin: 0 0 0.35rem;
+  font-size: 0.98rem;
+}
+
+.day p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+.tag-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-top: 0.75rem;
+}
+
+.tag {
+  font-size: 0.78rem;
+  padding: 0.2rem 0.55rem;
+  border-radius: 6px;
+  background: var(--bg-soft);
+  color: var(--muted);
+  border: 1px solid var(--border);
+}
+
+.two-col {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 0.85rem;
+}
+
+.note {
+  border-left: 3px solid var(--accent);
+  background: var(--accent-soft);
+  padding: 0.9rem 1rem;
+  border-radius: 0 var(--radius) var(--radius) 0;
+  color: var(--text);
+  font-size: 0.95rem;
+}
+
+.pager {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 3rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--border);
+}
+
+.pager a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.65rem 1rem;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  text-decoration: none;
+  font-size: 0.9rem;
+}
+
+.pager a:hover {
+  border-color: var(--accent);
+  text-decoration: none;
+}
+
+.footer {
+  margin-top: 2.5rem;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+/* Index */
+.timeline {
+  display: grid;
+  gap: 0.7rem;
+}
+
+.course-row {
+  display: grid;
+  grid-template-columns: 3rem 1fr auto;
+  gap: 1rem;
+  align-items: center;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem 1.15rem;
+  text-decoration: none;
+  color: inherit;
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+
+.course-row:hover {
+  border-color: var(--accent);
+  transform: translateY(-1px);
+  text-decoration: none;
+}
+
+.course-row .num {
+  font-family: var(--mono);
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.course-row h3 {
+  margin: 0.2rem 0 0.15rem;
+  font-size: 1rem;
+}
+
+.course-row .en {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.course-row .when {
+  text-align: right;
+  font-size: 0.85rem;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1rem 0 1.5rem;
+}
+
+.filters span {
+  font-size: 0.8rem;
+  color: var(--muted);
+  padding: 0.35rem 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+}
+
+.concept {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.1rem 1.2rem;
+  margin: 0.75rem 0;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.concept h3 {
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
+  color: var(--accent);
+}
+
+.concept p {
+  margin: 0.4rem 0;
+  color: var(--text);
+}
+
+.concept .why {
+  color: var(--muted);
+  font-size: 0.92rem;
+  border-top: 1px dashed var(--border);
+  margin-top: 0.75rem;
+  padding-top: 0.65rem;
+}
+
+.checklist {
+  list-style: none;
+  padding-left: 0;
+}
+
+.checklist li {
+  position: relative;
+  padding: 0.45rem 0.5rem 0.45rem 1.85rem;
+  margin: 0.25rem 0;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.checklist li::before {
+  content: "☐";
+  position: absolute;
+  left: 0.65rem;
+  color: var(--accent);
+}
+
+.schedule-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+}
+
+.schedule-table th,
+.schedule-table td {
+  border: 1px solid var(--border);
+  padding: 0.65rem 0.75rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+.schedule-table th {
+  background: var(--bg-soft);
+  color: var(--muted);
+  font-weight: 600;
+  width: 6.5rem;
+}
+
+.day-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 1rem 0 0;
+}
+
+.day-nav a {
+  display: inline-block;
+  min-width: 2.4rem;
+  text-align: center;
+  padding: 0.35rem 0.5rem;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 0.82rem;
+  font-family: var(--mono);
+}
+
+.day-nav a:hover,
+.day-nav a.current {
+  border-color: var(--accent);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.day-nav a.current {
+  background: var(--accent-soft);
+}
+
+/* —— 視覺化：實例、流程、記憶卡 —— */
+.viz-block {
+  margin-top: 1rem;
+  display: grid;
+  gap: 0.75rem;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.example-box {
+  background: rgba(61, 184, 138, 0.08);
+  border: 1px solid rgba(61, 184, 138, 0.35);
+  border-radius: 10px;
+  padding: 0.85rem 1rem;
+}
+
+.example-box .ex-label {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--foundational);
+  margin-bottom: 0.45rem;
+}
+
+.example-box p {
+  margin: 0.35rem 0;
+  font-size: 0.92rem;
+}
+
+.example-box .ex-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 0.55rem;
+  margin-top: 0.55rem;
+}
+
+.example-box .ex-item {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.55rem 0.65rem;
+  font-size: 0.88rem;
+}
+
+.example-box .ex-item strong {
+  display: block;
+  color: var(--accent);
+  font-size: 0.78rem;
+  margin-bottom: 0.2rem;
+}
+
+.flow {
+  background: var(--bg-soft);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.9rem 0.85rem;
+  overflow-x: auto;
+}
+
+.flow .flow-caption {
+  font-size: 0.78rem;
+  color: var(--muted);
+  margin-bottom: 0.65rem;
+  font-weight: 600;
+}
+
+.flow-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 0.35rem;
+  justify-content: flex-start;
+}
+
+.flow-step {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.55rem 0.7rem;
+  min-width: 5.5rem;
+  max-width: 9.5rem;
+  flex: 1 1 auto;
+  text-align: center;
+  font-size: 0.82rem;
+  line-height: 1.35;
+}
+
+.flow-step .n {
+  display: block;
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  color: var(--accent);
+  margin-bottom: 0.2rem;
+}
+
+.flow-step.em {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.flow-arrow {
+  display: flex;
+  align-items: center;
+  color: var(--muted);
+  font-size: 1.1rem;
+  padding: 0 0.1rem;
+  flex: 0 0 auto;
+}
+
+.flow-stack {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.layer {
+  display: grid;
+  grid-template-columns: 6.5rem 1fr;
+  gap: 0.6rem;
+  align-items: center;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.45rem 0.65rem;
+  font-size: 0.88rem;
+}
+
+.layer .layer-name {
+  font-weight: 700;
+  font-size: 0.8rem;
+  color: var(--accent);
+  text-align: center;
+  padding: 0.35rem;
+  background: var(--accent-soft);
+  border-radius: 6px;
+}
+
+.triad {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.55rem;
+}
+
+.triad-card {
+  text-align: center;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.75rem 0.5rem;
+}
+
+.triad-card .letter {
+  width: 2.4rem;
+  height: 2.4rem;
+  margin: 0 auto 0.45rem;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 1.1rem;
+  color: #0f1419;
+}
+
+.triad-card.c .letter { background: #3d9cf0; }
+.triad-card.i .letter { background: #e0a03c; }
+.triad-card.a .letter { background: #3db88a; }
+
+.triad-card .name {
+  font-weight: 700;
+  font-size: 0.85rem;
+  margin-bottom: 0.25rem;
+}
+
+.triad-card .desc {
+  font-size: 0.78rem;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+.role-map {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 0.5rem;
+}
+
+.role-chip {
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  padding: 0.65rem 0.7rem;
+  background: var(--bg-elevated);
+  font-size: 0.85rem;
+}
+
+.role-chip .who {
+  font-weight: 700;
+  color: var(--accent);
+  margin-bottom: 0.25rem;
+  font-size: 0.9rem;
+}
+
+.role-chip .do {
+  color: var(--muted);
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+
+.memo {
+  border-left: 3px solid var(--intermediate);
+  background: rgba(224, 160, 60, 0.1);
+  padding: 0.65rem 0.85rem;
+  border-radius: 0 8px 8px 0;
+  font-size: 0.9rem;
+}
+
+.memo strong {
+  color: var(--intermediate);
+}
+
+.teach-block {
+  margin: 0.75rem 0 0;
+  padding: 0.85rem 1rem;
+  background: rgba(61, 156, 240, 0.07);
+  border: 1px dashed var(--border);
+  border-radius: 10px;
+  font-size: 0.92rem;
+}
+
+.teach-block h4 {
+  margin: 0 0 0.45rem;
+  font-size: 0.88rem;
+  color: var(--accent);
+}
+
+.teach-block ul {
+  margin: 0.35rem 0 0;
+}
+
+.chart-bars {
+  display: grid;
+  gap: 0.45rem;
+  margin-top: 0.5rem;
+}
+
+.chart-bar-row {
+  display: grid;
+  grid-template-columns: 6.5rem 1fr 2.5rem;
+  gap: 0.5rem;
+  align-items: center;
+  font-size: 0.82rem;
+}
+
+.chart-bar-track {
+  height: 0.65rem;
+  background: var(--bg);
+  border-radius: 999px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+
+.chart-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent), var(--foundational));
+  border-radius: 999px;
+}
+
+.chart-bar-row .pct {
+  font-family: var(--mono);
+  color: var(--muted);
+  text-align: right;
+}
+
+.pitfall {
+  margin-top: 0.65rem;
+  padding: 0.65rem 0.85rem;
+  border-radius: 8px;
+  border: 1px solid rgba(224, 107, 107, 0.35);
+  background: rgba(224, 107, 107, 0.08);
+  font-size: 0.9rem;
+}
+
+.pitfall strong {
+  color: var(--advanced);
+}
+
+.compare {
+  width: 100%;
+  min-width: 32rem;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+  margin-top: 0.5rem;
+}
+
+@media (min-width: 821px) {
+  .compare {
+    min-width: 0;
+  }
+}
+
+.compare th,
+.compare td {
+  border: 1px solid var(--border);
+  padding: 0.5rem 0.6rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+.compare th {
+  background: var(--bg-soft);
+  color: var(--muted);
+  font-weight: 600;
+}
+
+/* —— 平板（≤1024px） —— */
+@media (max-width: 1024px) {
+  .wrap {
+    padding-top: 1rem;
+  }
+
+  .meta-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .two-col {
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  }
+
+  .role-map {
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  }
+
+  .day-nav a {
+    min-width: var(--touch);
+    min-height: var(--touch);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.45rem 0.55rem;
+  }
+
+  .pager a {
+    min-height: var(--touch);
+  }
+
+  .nav-links a {
+    padding: 0.35rem 0.15rem;
+    min-height: 2.4rem;
+    display: inline-flex;
+    align-items: center;
+  }
+}
+
+/* —— 小平板／大手機（≤820px） —— */
+@media (max-width: 820px) {
+  h1 {
+    font-size: clamp(1.45rem, 5.5vw, 1.9rem);
+  }
+
+  .subtitle {
+    font-size: 0.98rem;
+  }
+
+  section {
+    margin: 1.6rem 0;
+  }
+
+  section h2 {
+    font-size: 1.12rem;
+  }
+
+  .panel,
+  .concept {
+    padding: 0.95rem 1rem;
+  }
+
+  .triad {
+    grid-template-columns: 1fr;
+  }
+
+  .layer {
+    grid-template-columns: 1fr;
+  }
+
+  .day {
+    grid-template-columns: 1fr;
+    gap: 0.35rem;
+  }
+
+  .course-row {
+    grid-template-columns: 2.5rem 1fr;
+    gap: 0.75rem;
+    padding: 0.9rem 1rem;
+  }
+
+  .course-row .when {
+    grid-column: 2;
+    text-align: left;
+    white-space: normal;
+  }
+
+  .chart-bar-row {
+    grid-template-columns: minmax(0, 1fr) 2.4rem;
+    grid-template-areas:
+      "label pct"
+      "bar bar";
+  }
+
+  .chart-bar-row > span:first-child {
+    grid-area: label;
+    font-size: 0.8rem;
+  }
+
+  .chart-bar-row .chart-bar-track {
+    grid-area: bar;
+  }
+
+  .chart-bar-row .pct {
+    grid-area: pct;
+  }
+
+  .flow-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .flow-step {
+    max-width: none;
+    width: 100%;
+    min-width: 0;
+    text-align: left;
+  }
+
+  .flow-arrow {
+    justify-content: center;
+    transform: rotate(90deg);
+    padding: 0.1rem 0;
+    font-size: 0.95rem;
+  }
+
+  .example-box .ex-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .day-nav {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: rgba(15, 20, 25, 0.94);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    padding: 0.55rem 0.15rem;
+    margin: 0.85rem -0.15rem 0;
+    border-bottom: 1px solid var(--border);
+    gap: 0.35rem;
+  }
+
+  .topnav {
+    gap: 0.5rem 0.75rem;
+    padding-bottom: 1rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .brand {
+    font-size: 0.95rem;
+  }
+
+  .nav-links {
+    width: 100%;
+    gap: 0.55rem 0.85rem;
+    font-size: 0.88rem;
+  }
+}
+
+/* —— 手機（≤640px） —— */
+@media (max-width: 640px) {
+  .wrap {
+    padding-top: 0.75rem;
+    padding-bottom: calc(2.75rem + env(safe-area-inset-bottom, 0));
+  }
+
+  .meta-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .meta-card .value {
+    font-size: 0.95rem;
+    line-height: 1.4;
+  }
+
+  .schedule-table,
+  .schedule-table tbody,
+  .schedule-table tr,
+  .schedule-table th,
+  .schedule-table td {
+    display: block;
+    width: 100%;
+  }
+
+  .schedule-table thead {
+    display: none;
+  }
+
+  .schedule-table tr {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin-bottom: 0.65rem;
+    overflow: hidden;
+  }
+
+  .schedule-table th {
+    width: 100%;
+    border: none;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg-soft);
+    padding: 0.55rem 0.75rem;
+  }
+
+  .schedule-table td {
+    border: none;
+    padding: 0.7rem 0.75rem 0.85rem;
+  }
+
+  .compare {
+    min-width: 28rem;
+    font-size: 0.82rem;
+  }
+
+  .compare th,
+  .compare td {
+    padding: 0.45rem 0.5rem;
+  }
+
+  .pager {
+    flex-direction: column;
+  }
+
+  .pager a {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .hero {
+    margin-bottom: 1.5rem;
+  }
+
+  .hero .eyebrow {
+    flex-wrap: wrap;
+    line-height: 1.5;
+  }
+
+  .badge {
+    white-space: normal;
+    line-height: 1.3;
+  }
+
+  .note,
+  .memo,
+  .pitfall,
+  .teach-block {
+    font-size: 0.9rem;
+  }
+
+  .teach-block,
+  .example-box {
+    padding: 0.75rem 0.85rem;
+  }
+
+  ul,
+  ol {
+    padding-left: 1.1rem;
+  }
+
+  .course-row h3 {
+    font-size: 0.95rem;
+  }
+
+  .filters {
+    gap: 0.4rem;
+  }
+
+  .filters span {
+    font-size: 0.75rem;
+    padding: 0.3rem 0.55rem;
+  }
+}
+
+/* —— 超窄螢幕（≤400px） —— */
+@media (max-width: 400px) {
+  .day-nav a {
+    min-width: 2.45rem;
+    min-height: 2.45rem;
+    font-size: 0.78rem;
+  }
+
+  .compare {
+    min-width: 24rem;
+  }
+
+  h1 {
+    font-size: 1.35rem;
+  }
+}
+
+/* 平板橫向：維持 triad 三欄 */
+@media (min-width: 641px) and (max-width: 1024px) and (orientation: landscape) {
+  .triad {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media print {
+  body {
+    background: #fff;
+    color: #111;
+    overflow: visible;
+  }
+
+  .topnav,
+  .day-nav,
+  .pager {
+    position: static;
+  }
+
+  .wrap {
+    width: 100%;
+    max-width: none;
+    padding: 0;
+  }
+
+  .panel,
+  .concept,
+  .course-row {
+    break-inside: avoid;
+  }
+}
+
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <nav class="topnav">
+      <a class="brand" href="../index.html">CHT <span>Hunt / Track</span></a>
+      <div class="nav-links">
+        <a href="day-01.html">← Day 1</a>
+        <a href="../12-advanced-cti-osint.html">#12 課程首頁</a>
+        <a href="day-03.html">Day 3 →</a>
+      </div>
+    </nav>
+
+    <header class="hero">
+      <div class="eyebrow"><span class="badge advanced">#12 Advanced CTI／OSINT</span> · Day 77 · 3/16（預計）</div>
+      <h1>Day 2 · OSINT 方法</h1>
+      <p class="subtitle">來源分類與分級、蒐集計劃、交叉驗證、存檔引用、結構化筆記——讓公開來源情報可復現、可交接、可被 Hunt 消費。</p>
+      <div class="day-nav">
+        <a href="day-01.html">D1</a>
+        <a class="current" href="day-02.html">D2</a>
+        <a href="day-03.html">D3</a><a href="day-04.html">D4</a><a href="day-05.html">D5</a>
+        <a href="day-06.html">D6</a><a href="day-07.html">D7</a><a href="day-08.html">D8</a><a href="day-09.html">D9</a><a href="day-10.html">D10</a>
+      </div>
+    </header>
+
+    <section>
+      <h2>本日目標</h2>
+      <div class="panel">
+        <ul>
+          <li>建立來源分級表（官方／商業／社群／技術觀測）與誤用提示</li>
+          <li>依 PIR／缺口寫出一輪蒐集計劃（範圍、工具、停止條件）</li>
+          <li>用交叉驗證區分「獨立多源」與「假多源轉載」</li>
+          <li>完成可存檔引用的結構化 OSINT 筆記（含時間戳與出處）</li>
+        </ul>
+      </div>
+    </section>
+
+    <section>
+      <h2>建議時段安排</h2>
+      <table class="schedule-table">
+        <tr><th>時段</th><td>內容</td></tr>
+        <tr><th>上午 1</th><td>複習 Day 1 筆記欄位；來源生態與電信相關性</td></tr>
+        <tr><th>上午 2</th><td>來源分級；蒐集計劃模板；OpSec 提醒（詳 Day 5）</td></tr>
+        <tr><th>下午 1</th><td>交叉驗證實作；假多源辨識；時間線對齊</td></tr>
+        <tr><th>下午 2</th><td>工具鏈導覽；筆記 peer review；交接演練</td></tr>
+        <tr><th>收斂</th><td>關鍵詞 + Day 3 基礎設施預習</td></tr>
+      </table>
+    </section>
+
+    <section>
+      <h2>內容細節</h2>
+
+      <div class="concept">
+        <h3>1. OSINT 紀律：計劃 → 驗證 → 存檔 → 傳播</h3>
+        <p>紀律比工具重要。沒有計劃的「到處點」會污染知識庫；沒有存檔的結論無法複盤。</p>
+        <ul>
+          <li><strong>先問需求：</strong>對應哪條 PIR／哪個缺口／哪個消費者。</li>
+          <li><strong>再蒐集：</strong>限定範圍與停止條件，避免無限滾動。</li>
+          <li><strong>必驗證：</strong>獨立源交叉；標時間戳；分離事實與推測。</li>
+          <li><strong>才傳播：</strong>置信度＋建議動作；急報可縮短流程但不可跳過置信度。</li>
+        </ul>
+        <p class="why"><strong>為何重要：</strong>追蹤隊一次錯誤急報，可能讓電信 SOC 全網封鎖合法 CDN／供應商 IP，造成服務事件——紀律是風險控制，不是官僚。</p>
+        <div class="viz-block" data-enriched="1">
+          <div class="flow">
+            <div class="flow-caption">OSINT 紀律五步</div>
+            <div class="flow-row">
+              <div class="flow-step"><span class="n">01</span>蒐集計劃</div>
+              <span class="flow-arrow">→</span>
+              <div class="flow-step"><span class="n">02</span>交叉驗證</div>
+              <span class="flow-arrow">→</span>
+              <div class="flow-step"><span class="n">03</span>標置信度</div>
+              <span class="flow-arrow">→</span>
+              <div class="flow-step"><span class="n">04</span>存檔出處</div>
+              <span class="flow-arrow">→</span>
+              <div class="flow-step em"><span class="n">05</span>才傳播</div>
+            </div>
+          </div>
+          <div class="teach-block">
+            <h4>深入理解</h4>
+            <ul>
+              <li>停止條件示例：「找到 2 個獨立源確認域名與證書關聯」或「2h 內無新獨立源則標缺口結束」。</li>
+              <li>時間戳記包含：觀測時間、來源發布時間、你存檔時間——三者常不一致。</li>
+              <li>電信相關性過濾：先對照 VPN／郵件／維運資產，再決定是否進 watchlist。</li>
+              <li>Day 1 的 ACH 與置信度，今天要嵌進日常蒐集節奏。</li>
+            </ul>
+          </div>
+          <div class="example-box">
+            <span class="ex-label">實例 · 驗證</span>
+            <div class="ex-grid">
+              <div class="ex-item"><strong>假多源</strong>十個帳號轉同一篇貼文＝仍是單源</div>
+              <div class="ex-item"><strong>真多源</strong>獨立廠商報告＋自有 PDNS＋內部郵件閘道命中</div>
+              <div class="ex-item"><strong>好陳述</strong>置信度中：單一商業來源＋未見內部命中</div>
+            </div>
+          </div>
+          <div class="pitfall"><strong>常見錯誤：</strong>先打開十個分頁再想「我在查什麼」——產出無法對齊 PIR，也無法交接。</div>
+          <div class="memo"><strong>記憶口訣：</strong>未驗證不急報；急報必標置信度；無存檔不進知識庫。</div>
+        </div>
+      </div>
+
+      <div class="concept">
+        <h3>2. 來源分類與分級</h3>
+        <p>來源類型決定你怎麼信、怎麼用。分級是團隊共識，不是個人感覺。</p>
+        <ul>
+          <li><strong>官方／政府 CERT：</strong>權威高，時效與細節不一；注意適用地理與產業。</li>
+          <li><strong>商業情報／Vendor：</strong>深度佳，可能有行銷偏誤；對照方法論與樣本。</li>
+          <li><strong>社群／研究員：</strong>快，品質落差大；優先看原始證據鏈。</li>
+          <li><strong>技術觀測：</strong>PDNS、證書透明日誌、沙箱、掃描器——偏「資料／資訊」，需你加工成情報。</li>
+        </ul>
+        <p class="why"><strong>為何重要：</strong>把社群急推當「已確認國家級威脅」塞給電信高管，會造成錯誤策略；來源分級是可行動五問裡 Confidence 的底座。</p>
+        <div class="viz-block" data-enriched="1">
+          <table class="compare">
+            <tr><th>類型</th><th>優點</th><th>常見誤用</th><th>建議用法</th></tr>
+            <tr><td>官方 CERT</td><td>權威、可引用</td><td>忽略產業／地區差異</td><td>戰略敘事＋交叉驗證</td></tr>
+            <tr><td>商業報告</td><td>TTP／基建細節</td><td>照單全收歸因</td><td>抽 Technique＋IOC 再自驗</td></tr>
+            <tr><td>社群貼文</td><td>時效快</td><td>把轉載當多源</td><td>當線索，不當定論</td></tr>
+            <tr><td>技術觀測</td><td>可復現</td><td>相關＝同一對手</td><td>當邊證據，進 Diamond</td></tr>
+          </table>
+          <div class="teach-block">
+            <h4>深入理解</h4>
+            <ul>
+              <li>同一 Vendor 兩篇報告不算兩個獨立源——底層資料管線可能相同。</li>
+              <li>電信單位應維護「優先來源清單」與「黑名單來源」（常散布假 IOC 者）。</li>
+              <li>分級表每季更新；人事與訂閱變更後舊表會失效。</li>
+              <li>來源分級≠內容永遠正確——高分源也可能錯，低分源也可能對。</li>
+            </ul>
+          </div>
+          <div class="example-box">
+            <span class="ex-label">實例 · 電信過濾</span>
+            <p>全球零售勒索 IOC 清單（商業源，分級 B）→ Relevance 對亞太核心網偏低 → 不進全網封鎖；僅抽「VPN 弱點利用」Technique 進作戰層主題，供 Hunt 評估。</p>
+          </div>
+          <div class="pitfall"><strong>常見錯誤：</strong>用「訂閱數／粉絲數」當來源品質——流量≠可信度。</div>
+          <div class="memo"><strong>記憶口訣：</strong>類型定用法，分級定信心——轉載再多，獨立源還是一個。</div>
+        </div>
+      </div>
+
+      <div class="concept">
+        <h3>3. 蒐集計劃與工具鏈</h3>
+        <p>工具是加速器；計劃決定你會不會被工具牽著跑。CHT 常見鏈：被動 DNS／證書查詢、圖分析、沙箱／VT、內部知識圖譜。</p>
+        <ul>
+          <li><strong>計劃欄位：</strong>問題、範圍、允許來源、工具、時間盒、成功／停止條件、OpSec 注意。</li>
+          <li><strong>工具鏈原則：</strong>被動優先於主動；可復現步驟寫進筆記；截圖／匯出要有雜湊或檔名規約。</li>
+          <li><strong>交接：</strong>下一棒分析師應能依計劃重跑，而不是問「你當時怎麼點的」。</li>
+        </ul>
+        <p class="why"><strong>為何重要：</strong>獵捕／追蹤隊輪班制；不可復現的「神操作」無法成為組織能力，只會停在個人腦袋。</p>
+        <div class="viz-block" data-enriched="1">
+          <div class="role-map">
+            <div class="role-chip"><div class="who">PDNS／證書</div><div class="do">歷史解析、SAN、發行者、時間窗</div></div>
+            <div class="role-chip"><div class="who">圖分析</div><div class="do">實體關聯、叢集、路徑解釋</div></div>
+            <div class="role-chip"><div class="who">沙箱／VT</div><div class="do">行為、C2、投遞線索</div></div>
+            <div class="role-chip"><div class="who">內部圖譜</div><div class="do">歷史案件、資產命中、回饋</div></div>
+          </div>
+          <div class="teach-block">
+            <h4>深入理解</h4>
+            <ul>
+              <li>電信場景工具優先序：先對照內部 DNS／代理／VPN 日誌是否已有命中，再向外擴。</li>
+              <li>主動掃描／互動式造訪釣魚站涉及 OpSec 與合規——Day 5 深談；今天先預設「被動為主」。</li>
+              <li>工具輸出要標<strong>查詢時間與參數</strong>——PDNS 結果會隨資料庫更新而變。</li>
+              <li>不要為了用 Maltego 而用；一頁關聯圖能說清就夠。</li>
+            </ul>
+          </div>
+          <div class="example-box">
+            <span class="ex-label">實例 · 一頁蒐集計劃</span>
+            <p><strong>問題：</strong>域名 X 是否與針對電信維運之釣魚活動相關？<strong>範圍：</strong>WHOIS／PDNS／證書／公開報告，2h。<strong>成功：</strong>找到與已知惡意證書或同註冊者叢集。<strong>停止：</strong>無獨立源則標缺口，不急報封鎖。</p>
+          </div>
+          <div class="pitfall"><strong>常見錯誤：</strong>把工具截圖當分析結論——缺解釋邊與置信度，Hunt 無法開題。</div>
+          <div class="memo"><strong>記憶口訣：</strong>計劃寫清「問什麼、查到哪停」；工具輸出要能重跑。</div>
+        </div>
+      </div>
+
+      <div class="concept">
+        <h3>4. 交叉驗證與時間線</h3>
+        <p>交叉驗證不是「多貼幾篇連結」，而是確認<strong>獨立觀測</strong>與<strong>時間一致性</strong>。</p>
+        <ul>
+          <li><strong>獨立性測試：</strong>是否同源轉載？是否同一掃描器資料？是否同一作者多帳號？</li>
+          <li><strong>時間線：</strong>域名註冊→證書發行→首次解析→公開披露→內部首次命中。</li>
+          <li><strong>矛盾處理：</strong>保留矛盾進 ACH，不要偷偷刪掉不利證據。</li>
+        </ul>
+        <p class="why"><strong>為何重要：</strong>假多源會讓置信度虛高，電信 SOC 可能對過期或誤報 IOC 執行長期封鎖。</p>
+        <div class="viz-block" data-enriched="1">
+          <div class="flow-stack">
+            <div class="layer"><span class="layer-name">註冊</span><span>域名／帳號建立時間</span></div>
+            <div class="layer"><span class="layer-name">整備</span><span>證書、託管、內容上線</span></div>
+            <div class="layer"><span class="layer-name">活動</span><span>解析紀錄、投遞、受害報告</span></div>
+            <div class="layer"><span class="layer-name">披露</span><span>公開報告／社群貼文</span></div>
+            <div class="layer"><span class="layer-name">內部</span><span>閘道／DNS／VPN 命中與回饋</span></div>
+          </div>
+          <div class="teach-block">
+            <h4>深入理解</h4>
+            <ul>
+              <li>「報告發布日」常遠晚於「基礎設施活躍窗」——用錯時間會讓 Hunt 查錯日誌區間。</li>
+              <li>電信日誌留存有窗口；時間線決定還查不查得到。</li>
+              <li>交叉驗證結果要寫進筆記的「證據」欄，而不是只改置信度標籤。</li>
+              <li>若只能單源：允許傳播，但置信度低＋明確缺口。</li>
+            </ul>
+          </div>
+          <div class="example-box">
+            <span class="ex-label">實例</span>
+            <p>貼文稱「昨夜攻擊電信」。PDNS 顯示域名三週前即解析；證書兩週前發行；內部郵件閘道一週前已有攔截——把「昨夜」改為「活躍至少三週；公開披露滯後」，並調整 Hunt 時間窗。</p>
+          </div>
+          <div class="pitfall"><strong>常見錯誤：</strong>用披露日當首次觀測日，導致 IOC TTL 與獵捕窗口全錯。</div>
+          <div class="memo"><strong>記憶口訣：</strong>獨立源看『是不是同一條河』；時間線看『先發生什麼』。</div>
+        </div>
+      </div>
+
+      <div class="concept">
+        <h3>5. 結構化筆記與引用存檔</h3>
+        <p>筆記是組織記憶。沒有引用與存檔，三個月後沒人能辯護當初為何封鎖。</p>
+        <ul>
+          <li><strong>最小引用：</strong>URL／報告名、作者或機構、發布時間、你存取時間、存檔雜湊或截圖編號。</li>
+          <li><strong>內容結構：</strong>摘要 → 事實條列 → 推測（標置信度）→ 框架標註 → 建議動作 → 缺口 → 回饋。</li>
+          <li><strong>合規預告：</strong>避免在共享筆記貼完整身分證字號等 PII（Day 5）。</li>
+        </ul>
+        <p class="why"><strong>為何重要：</strong>電信稽核與法遵可能要求「封鎖依據」；口頭情報無法過關。</p>
+        <div class="viz-block" data-enriched="1">
+          <table class="compare">
+            <tr><th>欄位</th><th>合格例</th><th>不合格例</th></tr>
+            <tr><td>出處</td><td>Vendor A 報告 2026-03-10；存檔 #A-0310</td><td>網上看到的</td></tr>
+            <tr><td>事實</td><td>域名於 03-01 註冊；證書 SAN 含 X</td><td>這個域名很危險</td></tr>
+            <tr><td>推測</td><td>可能針對維運（置信度低）</td><td>一定是 APT（無標註）</td></tr>
+            <tr><td>動作</td><td>72h 比對郵件閘道；回報命中</td><td>請相關單位留意</td></tr>
+          </table>
+          <div class="teach-block">
+            <h4>深入理解</h4>
+            <ul>
+              <li>存檔優先用單位核定的方式（WORM 空間、票證附件）；個人雲端連結易失效。</li>
+              <li>Peer review 檢查表：出處？時間？事實／推測？置信度？動作可指派？</li>
+              <li>給 Hunt 的附件建議含：假設句、資產範圍、查詢草圖、預期結果。</li>
+              <li>筆記狀態：草稿／已審／已傳播／已回饋——避免舊 IOC 無限轉發。</li>
+            </ul>
+          </div>
+          <div class="example-box">
+            <span class="ex-label">實例 · 交接一句</span>
+            <p>「見票證 CTI-2403-17：事實 4 條、推測 2 條（皆中／低）、缺口無樣本；建議 Hunt-77 驗證 VPN 罕見 ASN 登入。存檔包在 \\intel\osint\2026\0316\。」</p>
+          </div>
+          <div class="pitfall"><strong>常見錯誤：</strong>只留聊天軟體截圖當唯一依據——難搜尋、難權限控管、難稽核。</div>
+          <div class="memo"><strong>記憶口訣：</strong>能引用、能重跑、能指派——三能才算結構化筆記。</div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>獵捕／追蹤對照</h2>
+      <div class="panel">
+        <p>Day 2 把<strong>蒐集方法</strong>變成可交接產線。對照如下：</p>
+        <table class="compare">
+          <tr><th>今日主題</th><th>追蹤隊（CTI）做什麼</th><th>獵捕組（Hunt）怎麼用</th></tr>
+          <tr><td>OSINT 紀律</td><td>計劃→驗證→存檔→傳播；控急報風險</td><td>要求來源與置信度；拒收無出處線索</td></tr>
+          <tr><td>來源分級</td><td>維護分級表與電信相關性過濾</td><td>依分級排驗證優先序</td></tr>
+          <tr><td>蒐集計劃／工具</td><td>寫可重跑步驟；被動優先</td><td>復用查詢草圖；回報遙測能否支援</td></tr>
+          <tr><td>交叉驗證／時間線</td><td>標獨立源與活躍窗</td><td>用正確時間窗查日誌；否定假時效敘事</td></tr>
+          <tr><td>結構化筆記</td><td>引用存檔；狀態管理</td><td>驗證結果回寫票證，關閉回饋迴路</td></tr>
+        </table>
+        <div class="memo"><strong>CHT 協作口訣：</strong>追蹤管來源與方法品質 → 獵捕管環境驗證 → 兩邊共用同一張筆記票證。</div>
+      </div>
+    </section>
+
+    <section>
+      <h2>課堂活動</h2>
+      <div class="panel">
+        <ol>
+          <li><strong>來源分級工作坊：</strong>為 8 個來源填類型／分級／誤用／建議用法。</li>
+          <li><strong>假多源辨識：</strong>教師給一串「多連結」材料，標出實際獨立源數。</li>
+          <li><strong>蒐集計劃：</strong>依一條 PIR 寫 2h 計劃（含停止條件）。</li>
+          <li><strong>筆記 peer review：</strong>互評引用、時間線、置信度、建議動作。</li>
+        </ol>
+      </div>
+    </section>
+
+    <section>
+      <h2>關鍵詞</h2>
+      <div class="tag-row">
+        <span class="tag">OSINT</span><span class="tag">Source Grading</span><span class="tag">Collection Plan</span>
+        <span class="tag">Cross-Validation</span><span class="tag">Timeline</span><span class="tag">Citation</span>
+        <span class="tag">PIR</span><span class="tag">Passive DNS</span>
+      </div>
+    </section>
+
+    <section>
+      <h2>自評清單</h2>
+      <ul class="checklist">
+        <li>能完成來源分級表並說明誤用方式</li>
+        <li>能寫出含停止條件的蒐集計劃</li>
+        <li>能區分假多源與獨立多源</li>
+        <li>能產出可引用存檔的結構化筆記</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>作業（明日 Day 3 預習）</h2>
+      <div class="note">
+        選一個公開惡意域名（教材指定或教師提供）：記錄 WHOIS 可見欄位、目前解析 IP、是否有公開證書。列出你還想查的 3 個基礎設施問題（例如歷史解析、同證書域名、託管 ASN）。不要對來路不明站點做主動登入或上傳憑證。
+      </div>
+    </section>
+
+    <div class="pager">
+      <a href="day-01.html">← Day 1 分析框架</a>
+      <a href="day-03.html">Day 3 基礎設施 →</a>
+    </div>
+    <p class="footer">#12 Advanced CTI／OSINT · Day 2／10 · CHT 網路獵捕組／追蹤隊</p>
+  </div>
+</body>
+</html>

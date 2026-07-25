@@ -1,0 +1,1534 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="format-detection" content="telephone=no" />
+  <title>Day 2 · 情報生命週期與需求工程 · #02</title>
+  <!-- cht-inline-css: 雲端／手機單檔可讀；來源 styles.css -->
+  <style id="cht-inline-css">
+:root {
+  --bg: #0f1419;
+  --bg-elevated: #1a222d;
+  --bg-soft: #243041;
+  --border: #2f3d4f;
+  --text: #e8eef4;
+  --muted: #8b9cb0;
+  --accent: #3d9cf0;
+  --accent-soft: rgba(61, 156, 240, 0.14);
+  --foundational: #3db88a;
+  --intermediate: #e0a03c;
+  --advanced: #e06b6b;
+  --ot: #9b7bed;
+  --radius: 12px;
+  --font: "Segoe UI", "PingFang TC", "PingFang SC", "Microsoft JhengHei", "Microsoft YaHei", "Noto Sans TC", sans-serif;
+  --mono: "Cascadia Code", "Consolas", "Courier New", monospace;
+  --pad-x: clamp(0.85rem, 3.5vw, 1.25rem);
+  --touch: 2.75rem;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font);
+  background:
+    radial-gradient(1200px 600px at 10% -10%, rgba(61, 156, 240, 0.12), transparent 55%),
+    radial-gradient(900px 500px at 100% 0%, rgba(61, 184, 138, 0.08), transparent 50%),
+    var(--bg);
+  color: var(--text);
+  line-height: 1.65;
+  min-height: 100vh;
+  overflow-x: hidden;
+  padding-left: env(safe-area-inset-left, 0);
+  padding-right: env(safe-area-inset-right, 0);
+  padding-bottom: env(safe-area-inset-bottom, 0);
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+img,
+svg,
+video {
+  max-width: 100%;
+  height: auto;
+}
+
+a:focus-visible,
+.day-nav a:focus-visible,
+.pager a:focus-visible,
+.course-row:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.wrap {
+  width: min(1080px, 100%);
+  margin: 0 auto;
+  padding: 1.25rem var(--pad-x) calc(3.5rem + env(safe-area-inset-bottom, 0));
+  max-width: 100%;
+}
+
+.topnav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.25rem;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 0 1.5rem;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 2rem;
+}
+
+.brand {
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.brand span {
+  color: var(--accent);
+}
+
+.nav-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+  font-size: 0.92rem;
+}
+
+.nav-links a {
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.nav-links a:hover {
+  color: var(--text);
+}
+
+.hero {
+  margin-bottom: 2.5rem;
+}
+
+.hero .eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+  margin-bottom: 0.75rem;
+}
+
+.badge {
+  display: inline-block;
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.badge.foundational {
+  background: rgba(61, 184, 138, 0.15);
+  color: var(--foundational);
+}
+
+.badge.intermediate {
+  background: rgba(224, 160, 60, 0.15);
+  color: var(--intermediate);
+}
+
+.badge.advanced {
+  background: rgba(224, 107, 107, 0.15);
+  color: var(--advanced);
+}
+
+.badge.ot {
+  background: rgba(155, 123, 237, 0.15);
+  color: var(--ot);
+}
+
+h1 {
+  font-size: clamp(1.75rem, 3vw, 2.4rem);
+  line-height: 1.25;
+  margin: 0 0 0.75rem;
+  font-weight: 700;
+}
+
+.subtitle {
+  color: var(--muted);
+  font-size: 1.05rem;
+  max-width: 52rem;
+  margin: 0;
+}
+
+.meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 0.85rem;
+  margin: 1.75rem 0 0;
+}
+
+.meta-card {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0.9rem 1rem;
+}
+
+.meta-card .label {
+  display: block;
+  color: var(--muted);
+  font-size: 0.78rem;
+  margin-bottom: 0.25rem;
+}
+
+.meta-card .value {
+  font-weight: 600;
+  font-size: 0.98rem;
+}
+
+section {
+  margin: 2.25rem 0;
+}
+
+section h2 {
+  font-size: 1.25rem;
+  margin: 0 0 1rem;
+  padding-bottom: 0.55rem;
+  border-bottom: 1px solid var(--border);
+}
+
+section h3 {
+  font-size: 1.02rem;
+  margin: 1.25rem 0 0.5rem;
+}
+
+.panel {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.15rem 1.25rem;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.panel + .panel {
+  margin-top: 0.85rem;
+}
+
+ul,
+ol {
+  margin: 0.4rem 0 0;
+  padding-left: 1.25rem;
+}
+
+li {
+  margin: 0.35rem 0;
+}
+
+li::marker {
+  color: var(--accent);
+}
+
+.day-list {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.day {
+  display: grid;
+  grid-template-columns: 4.5rem 1fr;
+  gap: 1rem;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem 1.1rem;
+}
+
+.day .n {
+  font-family: var(--mono);
+  font-size: 0.85rem;
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.day h3 {
+  margin: 0 0 0.35rem;
+  font-size: 0.98rem;
+}
+
+.day p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+.tag-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-top: 0.75rem;
+}
+
+.tag {
+  font-size: 0.78rem;
+  padding: 0.2rem 0.55rem;
+  border-radius: 6px;
+  background: var(--bg-soft);
+  color: var(--muted);
+  border: 1px solid var(--border);
+}
+
+.two-col {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 0.85rem;
+}
+
+.note {
+  border-left: 3px solid var(--accent);
+  background: var(--accent-soft);
+  padding: 0.9rem 1rem;
+  border-radius: 0 var(--radius) var(--radius) 0;
+  color: var(--text);
+  font-size: 0.95rem;
+}
+
+.pager {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 3rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--border);
+}
+
+.pager a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.65rem 1rem;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  text-decoration: none;
+  font-size: 0.9rem;
+}
+
+.pager a:hover {
+  border-color: var(--accent);
+  text-decoration: none;
+}
+
+.footer {
+  margin-top: 2.5rem;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+/* Index */
+.timeline {
+  display: grid;
+  gap: 0.7rem;
+}
+
+.course-row {
+  display: grid;
+  grid-template-columns: 3rem 1fr auto;
+  gap: 1rem;
+  align-items: center;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem 1.15rem;
+  text-decoration: none;
+  color: inherit;
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+
+.course-row:hover {
+  border-color: var(--accent);
+  transform: translateY(-1px);
+  text-decoration: none;
+}
+
+.course-row .num {
+  font-family: var(--mono);
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.course-row h3 {
+  margin: 0.2rem 0 0.15rem;
+  font-size: 1rem;
+}
+
+.course-row .en {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.course-row .when {
+  text-align: right;
+  font-size: 0.85rem;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1rem 0 1.5rem;
+}
+
+.filters span {
+  font-size: 0.8rem;
+  color: var(--muted);
+  padding: 0.35rem 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+}
+
+.concept {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.1rem 1.2rem;
+  margin: 0.75rem 0;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.concept h3 {
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
+  color: var(--accent);
+}
+
+.concept p {
+  margin: 0.4rem 0;
+  color: var(--text);
+}
+
+.concept .why {
+  color: var(--muted);
+  font-size: 0.92rem;
+  border-top: 1px dashed var(--border);
+  margin-top: 0.75rem;
+  padding-top: 0.65rem;
+}
+
+.checklist {
+  list-style: none;
+  padding-left: 0;
+}
+
+.checklist li {
+  position: relative;
+  padding: 0.45rem 0.5rem 0.45rem 1.85rem;
+  margin: 0.25rem 0;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.checklist li::before {
+  content: "☐";
+  position: absolute;
+  left: 0.65rem;
+  color: var(--accent);
+}
+
+.schedule-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+}
+
+.schedule-table th,
+.schedule-table td {
+  border: 1px solid var(--border);
+  padding: 0.65rem 0.75rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+.schedule-table th {
+  background: var(--bg-soft);
+  color: var(--muted);
+  font-weight: 600;
+  width: 6.5rem;
+}
+
+.day-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 1rem 0 0;
+}
+
+.day-nav a {
+  display: inline-block;
+  min-width: 2.4rem;
+  text-align: center;
+  padding: 0.35rem 0.5rem;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 0.82rem;
+  font-family: var(--mono);
+}
+
+.day-nav a:hover,
+.day-nav a.current {
+  border-color: var(--accent);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.day-nav a.current {
+  background: var(--accent-soft);
+}
+
+/* —— 視覺化：實例、流程、記憶卡 —— */
+.viz-block {
+  margin-top: 1rem;
+  display: grid;
+  gap: 0.75rem;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.example-box {
+  background: rgba(61, 184, 138, 0.08);
+  border: 1px solid rgba(61, 184, 138, 0.35);
+  border-radius: 10px;
+  padding: 0.85rem 1rem;
+}
+
+.example-box .ex-label {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--foundational);
+  margin-bottom: 0.45rem;
+}
+
+.example-box p {
+  margin: 0.35rem 0;
+  font-size: 0.92rem;
+}
+
+.example-box .ex-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 0.55rem;
+  margin-top: 0.55rem;
+}
+
+.example-box .ex-item {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.55rem 0.65rem;
+  font-size: 0.88rem;
+}
+
+.example-box .ex-item strong {
+  display: block;
+  color: var(--accent);
+  font-size: 0.78rem;
+  margin-bottom: 0.2rem;
+}
+
+.flow {
+  background: var(--bg-soft);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.9rem 0.85rem;
+  overflow-x: auto;
+}
+
+.flow .flow-caption {
+  font-size: 0.78rem;
+  color: var(--muted);
+  margin-bottom: 0.65rem;
+  font-weight: 600;
+}
+
+.flow-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 0.35rem;
+  justify-content: flex-start;
+}
+
+.flow-step {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.55rem 0.7rem;
+  min-width: 5.5rem;
+  max-width: 9.5rem;
+  flex: 1 1 auto;
+  text-align: center;
+  font-size: 0.82rem;
+  line-height: 1.35;
+}
+
+.flow-step .n {
+  display: block;
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  color: var(--accent);
+  margin-bottom: 0.2rem;
+}
+
+.flow-step.em {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.flow-arrow {
+  display: flex;
+  align-items: center;
+  color: var(--muted);
+  font-size: 1.1rem;
+  padding: 0 0.1rem;
+  flex: 0 0 auto;
+}
+
+.flow-stack {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.layer {
+  display: grid;
+  grid-template-columns: 6.5rem 1fr;
+  gap: 0.6rem;
+  align-items: center;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.45rem 0.65rem;
+  font-size: 0.88rem;
+}
+
+.layer .layer-name {
+  font-weight: 700;
+  font-size: 0.8rem;
+  color: var(--accent);
+  text-align: center;
+  padding: 0.35rem;
+  background: var(--accent-soft);
+  border-radius: 6px;
+}
+
+.triad {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.55rem;
+}
+
+.triad-card {
+  text-align: center;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.75rem 0.5rem;
+}
+
+.triad-card .letter {
+  width: 2.4rem;
+  height: 2.4rem;
+  margin: 0 auto 0.45rem;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 1.1rem;
+  color: #0f1419;
+}
+
+.triad-card.c .letter { background: #3d9cf0; }
+.triad-card.i .letter { background: #e0a03c; }
+.triad-card.a .letter { background: #3db88a; }
+
+.triad-card .name {
+  font-weight: 700;
+  font-size: 0.85rem;
+  margin-bottom: 0.25rem;
+}
+
+.triad-card .desc {
+  font-size: 0.78rem;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+.role-map {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 0.5rem;
+}
+
+.role-chip {
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  padding: 0.65rem 0.7rem;
+  background: var(--bg-elevated);
+  font-size: 0.85rem;
+}
+
+.role-chip .who {
+  font-weight: 700;
+  color: var(--accent);
+  margin-bottom: 0.25rem;
+  font-size: 0.9rem;
+}
+
+.role-chip .do {
+  color: var(--muted);
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+
+.memo {
+  border-left: 3px solid var(--intermediate);
+  background: rgba(224, 160, 60, 0.1);
+  padding: 0.65rem 0.85rem;
+  border-radius: 0 8px 8px 0;
+  font-size: 0.9rem;
+}
+
+.memo strong {
+  color: var(--intermediate);
+}
+
+.teach-block {
+  margin: 0.75rem 0 0;
+  padding: 0.85rem 1rem;
+  background: rgba(61, 156, 240, 0.07);
+  border: 1px dashed var(--border);
+  border-radius: 10px;
+  font-size: 0.92rem;
+}
+
+.teach-block h4 {
+  margin: 0 0 0.45rem;
+  font-size: 0.88rem;
+  color: var(--accent);
+}
+
+.teach-block ul {
+  margin: 0.35rem 0 0;
+}
+
+.chart-bars {
+  display: grid;
+  gap: 0.45rem;
+  margin-top: 0.5rem;
+}
+
+.chart-bar-row {
+  display: grid;
+  grid-template-columns: 6.5rem 1fr 2.5rem;
+  gap: 0.5rem;
+  align-items: center;
+  font-size: 0.82rem;
+}
+
+.chart-bar-track {
+  height: 0.65rem;
+  background: var(--bg);
+  border-radius: 999px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+
+.chart-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent), var(--foundational));
+  border-radius: 999px;
+}
+
+.chart-bar-row .pct {
+  font-family: var(--mono);
+  color: var(--muted);
+  text-align: right;
+}
+
+.pitfall {
+  margin-top: 0.65rem;
+  padding: 0.65rem 0.85rem;
+  border-radius: 8px;
+  border: 1px solid rgba(224, 107, 107, 0.35);
+  background: rgba(224, 107, 107, 0.08);
+  font-size: 0.9rem;
+}
+
+.pitfall strong {
+  color: var(--advanced);
+}
+
+.compare {
+  width: 100%;
+  min-width: 32rem;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+  margin-top: 0.5rem;
+}
+
+@media (min-width: 821px) {
+  .compare {
+    min-width: 0;
+  }
+}
+
+.compare th,
+.compare td {
+  border: 1px solid var(--border);
+  padding: 0.5rem 0.6rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+.compare th {
+  background: var(--bg-soft);
+  color: var(--muted);
+  font-weight: 600;
+}
+
+/* —— 平板（≤1024px） —— */
+@media (max-width: 1024px) {
+  .wrap {
+    padding-top: 1rem;
+  }
+
+  .meta-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .two-col {
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  }
+
+  .role-map {
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  }
+
+  .day-nav a {
+    min-width: var(--touch);
+    min-height: var(--touch);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.45rem 0.55rem;
+  }
+
+  .pager a {
+    min-height: var(--touch);
+  }
+
+  .nav-links a {
+    padding: 0.35rem 0.15rem;
+    min-height: 2.4rem;
+    display: inline-flex;
+    align-items: center;
+  }
+}
+
+/* —— 小平板／大手機（≤820px） —— */
+@media (max-width: 820px) {
+  h1 {
+    font-size: clamp(1.45rem, 5.5vw, 1.9rem);
+  }
+
+  .subtitle {
+    font-size: 0.98rem;
+  }
+
+  section {
+    margin: 1.6rem 0;
+  }
+
+  section h2 {
+    font-size: 1.12rem;
+  }
+
+  .panel,
+  .concept {
+    padding: 0.95rem 1rem;
+  }
+
+  .triad {
+    grid-template-columns: 1fr;
+  }
+
+  .layer {
+    grid-template-columns: 1fr;
+  }
+
+  .day {
+    grid-template-columns: 1fr;
+    gap: 0.35rem;
+  }
+
+  .course-row {
+    grid-template-columns: 2.5rem 1fr;
+    gap: 0.75rem;
+    padding: 0.9rem 1rem;
+  }
+
+  .course-row .when {
+    grid-column: 2;
+    text-align: left;
+    white-space: normal;
+  }
+
+  .chart-bar-row {
+    grid-template-columns: minmax(0, 1fr) 2.4rem;
+    grid-template-areas:
+      "label pct"
+      "bar bar";
+  }
+
+  .chart-bar-row > span:first-child {
+    grid-area: label;
+    font-size: 0.8rem;
+  }
+
+  .chart-bar-row .chart-bar-track {
+    grid-area: bar;
+  }
+
+  .chart-bar-row .pct {
+    grid-area: pct;
+  }
+
+  .flow-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .flow-step {
+    max-width: none;
+    width: 100%;
+    min-width: 0;
+    text-align: left;
+  }
+
+  .flow-arrow {
+    justify-content: center;
+    transform: rotate(90deg);
+    padding: 0.1rem 0;
+    font-size: 0.95rem;
+  }
+
+  .example-box .ex-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .day-nav {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: rgba(15, 20, 25, 0.94);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    padding: 0.55rem 0.15rem;
+    margin: 0.85rem -0.15rem 0;
+    border-bottom: 1px solid var(--border);
+    gap: 0.35rem;
+  }
+
+  .topnav {
+    gap: 0.5rem 0.75rem;
+    padding-bottom: 1rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .brand {
+    font-size: 0.95rem;
+  }
+
+  .nav-links {
+    width: 100%;
+    gap: 0.55rem 0.85rem;
+    font-size: 0.88rem;
+  }
+}
+
+/* —— 手機（≤640px） —— */
+@media (max-width: 640px) {
+  .wrap {
+    padding-top: 0.75rem;
+    padding-bottom: calc(2.75rem + env(safe-area-inset-bottom, 0));
+  }
+
+  .meta-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .meta-card .value {
+    font-size: 0.95rem;
+    line-height: 1.4;
+  }
+
+  .schedule-table,
+  .schedule-table tbody,
+  .schedule-table tr,
+  .schedule-table th,
+  .schedule-table td {
+    display: block;
+    width: 100%;
+  }
+
+  .schedule-table thead {
+    display: none;
+  }
+
+  .schedule-table tr {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin-bottom: 0.65rem;
+    overflow: hidden;
+  }
+
+  .schedule-table th {
+    width: 100%;
+    border: none;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg-soft);
+    padding: 0.55rem 0.75rem;
+  }
+
+  .schedule-table td {
+    border: none;
+    padding: 0.7rem 0.75rem 0.85rem;
+  }
+
+  .compare {
+    min-width: 28rem;
+    font-size: 0.82rem;
+  }
+
+  .compare th,
+  .compare td {
+    padding: 0.45rem 0.5rem;
+  }
+
+  .pager {
+    flex-direction: column;
+  }
+
+  .pager a {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .hero {
+    margin-bottom: 1.5rem;
+  }
+
+  .hero .eyebrow {
+    flex-wrap: wrap;
+    line-height: 1.5;
+  }
+
+  .badge {
+    white-space: normal;
+    line-height: 1.3;
+  }
+
+  .note,
+  .memo,
+  .pitfall,
+  .teach-block {
+    font-size: 0.9rem;
+  }
+
+  .teach-block,
+  .example-box {
+    padding: 0.75rem 0.85rem;
+  }
+
+  ul,
+  ol {
+    padding-left: 1.1rem;
+  }
+
+  .course-row h3 {
+    font-size: 0.95rem;
+  }
+
+  .filters {
+    gap: 0.4rem;
+  }
+
+  .filters span {
+    font-size: 0.75rem;
+    padding: 0.3rem 0.55rem;
+  }
+}
+
+/* —— 超窄螢幕（≤400px） —— */
+@media (max-width: 400px) {
+  .day-nav a {
+    min-width: 2.45rem;
+    min-height: 2.45rem;
+    font-size: 0.78rem;
+  }
+
+  .compare {
+    min-width: 24rem;
+  }
+
+  h1 {
+    font-size: 1.35rem;
+  }
+}
+
+/* 平板橫向：維持 triad 三欄 */
+@media (min-width: 641px) and (max-width: 1024px) and (orientation: landscape) {
+  .triad {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media print {
+  body {
+    background: #fff;
+    color: #111;
+    overflow: visible;
+  }
+
+  .topnav,
+  .day-nav,
+  .pager {
+    position: static;
+  }
+
+  .wrap {
+    width: 100%;
+    max-width: none;
+    padding: 0;
+  }
+
+  .panel,
+  .concept,
+  .course-row {
+    break-inside: avoid;
+  }
+}
+
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <nav class="topnav">
+      <a class="brand" href="../index.html">CHT <span>Hunt / Track</span></a>
+      <div class="nav-links">
+        <a href="day-01.html">← Day 1</a>
+        <a href="../02-cti-foundations.html">#02</a>
+        <a href="day-03.html">Day 3 →</a>
+      </div>
+    </nav>
+
+    <header class="hero">
+      <div class="eyebrow"><span class="badge foundational">#02 CTI Foundations</span> · 約 9/15</div>
+      <h1>Day 2 · 情報生命週期與需求工程</h1>
+      <p class="subtitle">需求 → 蒐集 → 處理 → 分析 → 傳播 → 回饋；學會寫 PIR／SIR，並與業務風險對齊——避免「情報堆資料卻沒人用」。今日把 Day 1 的客戶地圖，變成可執行的需求工程。</p>
+      <div class="day-nav">
+        <a href="day-01.html">D1</a><a class="current" href="day-02.html">D2</a>
+        <a href="day-03.html">D3</a><a href="day-04.html">D4</a><a href="day-05.html">D5</a>
+      </div>
+    </header>
+
+    <section>
+      <h2>本日目標</h2>
+      <div class="panel">
+        <ul>
+          <li>默畫情報生命週期六段，並說明每一段的輸入／輸出</li>
+          <li>能撰寫合格的 PIR（Priority Intelligence Requirements）</li>
+          <li>區分 PIR、SIR、EEFI（若課程提及）與臨時情報請求（RFI）</li>
+          <li>設計最小可行的「回饋迴路」，讓 SOC／Hunt 命中能回寫 CTI</li>
+        </ul>
+      </div>
+    </section>
+
+    <section>
+      <h2>建議時段安排</h2>
+      <table class="schedule-table">
+        <tr><th>時段</th><td>內容</td></tr>
+        <tr><th>上午 1</th><td>作業 PIR 草稿互評；為什麼「從蒐集開始」會失敗</td></tr>
+        <tr><th>上午 2</th><td>生命週期精講：每段常見坑（過蒐集、無處理、無傳播、無回饋）</td></tr>
+        <tr><th>下午 1</th><td>需求工程：從業務風險／資產關鍵性匯出 PIR；優先排序法；PIR／SIR／RFI</td></tr>
+        <tr><th>下午 2</th><td>工作坊：產出一組團隊 PIR＋對應消費者＋預期產出格式；回饋表單設計</td></tr>
+        <tr><th>收斂</th><td>明日來源與評等預習</td></tr>
+      </table>
+    </section>
+
+    <section>
+      <h2>內容細節</h2>
+
+      <div class="concept">
+        <h3>1. 情報生命週期（Intelligence Cycle）</h3>
+        <p>情報不是「蒐集完就結束」的專案，而是<strong>閉環循環</strong>。六段各自有輸入／輸出；任一環斷裂，單位就會變成轉發機器人或資料倉庫：</p>
+        <ol>
+          <li><strong>需求（Direction／Requirements）：</strong>我們需要回答什麼問題？給誰？何時要？</li>
+          <li><strong>蒐集（Collection）：</strong>從哪些來源拿原料？OSINT／閉源／內部遙測與事件？</li>
+          <li><strong>處理（Processing）：</strong>去重、正規化、enrich、轉成可分析型態。</li>
+          <li><strong>分析（Analysis）：</strong>形成判斷、假設、置信度、建議行動。</li>
+          <li><strong>傳播（Dissemination）：</strong>對的格式、對的頻道、對的人（對齊 Day 1 消費者地圖）。</li>
+          <li><strong>回饋（Feedback）：</strong>有沒有用？要不要改 PIR？命中了什麼？</li>
+        </ol>
+        <p class="why"><strong>為何重要：</strong>實務上最常見的失敗是「蒐集很多、傳播很勤、回饋為零」——PIR 永不進化，SOC／Hunt 覺得情報脫節。電信環境告警與 feed 量極大，沒有生命週期紀律，追蹤隊人力會被過蒐集拖垮。</p>
+        <div class="viz-block" data-enriched="1">
+          <div class="flow">
+            <div class="flow-caption">情報生命週期六段（閉環）</div>
+            <div class="flow-row">
+              <div class="flow-step em"><span class="n">1</span>需求</div>
+              <span class="flow-arrow">→</span>
+              <div class="flow-step"><span class="n">2</span>蒐集</div>
+              <span class="flow-arrow">→</span>
+              <div class="flow-step"><span class="n">3</span>處理</div>
+              <span class="flow-arrow">→</span>
+              <div class="flow-step"><span class="n">4</span>分析</div>
+              <span class="flow-arrow">→</span>
+              <div class="flow-step"><span class="n">5</span>傳播</div>
+              <span class="flow-arrow">→</span>
+              <div class="flow-step em"><span class="n">6</span>回饋</div>
+            </div>
+          </div>
+          <table class="compare">
+            <tr><th>階段</th><th>輸入</th><th>輸出</th><th>常見坑</th></tr>
+            <tr><td>需求</td><td>業務風險、資產、事件教訓</td><td>PIR／SIR 清單</td><td>跳過需求直接訂 feed</td></tr>
+            <tr><td>蒐集</td><td>PIR、來源計畫</td><td>原料（報告、IOC、日誌摘要）</td><td>過蒐集、單一來源依賴</td></tr>
+            <tr><td>處理</td><td>原始原料</td><td>去重／enrich 後資料集</td><td>未正規化，分析淹沒噪音</td></tr>
+            <tr><td>分析</td><td>處理後資料、脈絡</td><td>判斷＋置信度＋建議</td><td>只轉貼、無判斷</td></tr>
+            <tr><td>傳播</td><td>分析產出、消費者地圖</td><td>對層級／對頻道的成品</td><td>一封郵件打全世界</td></tr>
+            <tr><td>回饋</td><td>採用／命中／誤報</td><td>修訂 PIR、淘汰 IOC</td><td>從不詢問「有用嗎」</td></tr>
+          </table>
+          <div class="teach-block">
+            <h4>深入理解</h4>
+            <ul>
+              <li>關鍵基礎設施情境：新 VPN 閘道上線或大型活動前，應先開<strong>臨時 PIR</strong>，再決定要不要加訂來源——不是先囤一堆 IOC。</li>
+              <li>「從蒐集開始」的單位，表面很忙，實際產出無法通過 Day 1 的 RTCAF。</li>
+              <li>處理段常被低估：同一 IOC 十個別名、十種時間格式，不處理就無法關聯活動。</li>
+              <li>回饋不是「客服滿意度」，而是<strong>閉環控制訊號</strong>：沒有它，生命週期是開環，PIR 永遠不會進化。</li>
+            </ul>
+          </div>
+          <div class="example-box">
+            <span class="ex-label">實例 · 常見卡點</span>
+            <div class="ex-grid">
+              <div class="ex-item"><strong>跳過需求</strong>從蒐集開始 → 堆資料無人用，維運帳號相關威脅卻沒人盯。</div>
+              <div class="ex-item"><strong>缺處理</strong>未去重 enrich → 分析淹沒在噪音裡，同一 C2 報三次。</div>
+              <div class="ex-item"><strong>零回饋</strong>從不問「有用嗎」→ 變成轉發機器人，PIR 三年不改。</div>
+            </div>
+          </div>
+          <div class="pitfall"><strong>常見錯誤：</strong>以為「訂了越多 feed 就越成熟」——過蒐集會擠壓分析與回饋時間，成熟度其實下降。</div>
+          <div class="memo"><strong>記憶口訣：</strong>需求起、回饋收——沒有回饋的生命週期是開環，PIR 永遠不會進化。</div>
+        </div>
+      </div>
+
+      <div class="concept">
+        <h3>2. PIR：優先情報需求（Priority Intelligence Requirements）</h3>
+        <p>PIR 是追蹤隊的「導航問題清單」——決定蒐集與分析資源往哪裡投。好的 PIR 特徵：</p>
+        <ul>
+          <li>以<strong>問題</strong>形式書寫（不是「收集 APT」這種口號）。</li>
+          <li>有時間性與範圍（產業、資產、地理、技術）。</li>
+          <li>可被回答（有結束條件），且對決策有影響。</li>
+          <li>有優先順序與負責人／消費者。</li>
+          <li>可對應預期產出格式（作戰預警、Hunt 主題包、戰術 IOC 等）。</li>
+        </ul>
+        <p class="why"><strong>為何重要：</strong>沒有 PIR，每日工作會被臨時貼文與「看起來很兇的報告」牽著走。電信／關鍵基礎設施資源有限——PIR 是把 Day 1 的「可行動」往前推到「該回答什麼問題」的工程化手段。</p>
+        <div class="viz-block" data-enriched="1">
+          <table class="compare">
+            <tr><th>特徵</th><th>弱 PIR</th><th>強 PIR</th></tr>
+            <tr><td>形式</td><td>口號式「關注 APT／勒索」</td><td>可回答的具體問題</td></tr>
+            <tr><td>範圍</td><td>無時間／產業／資產限定</td><td>90 天、電信／MSP、對外服務</td></tr>
+            <tr><td>決策影響</td><td>讀完仍不知該做什麼</td><td>可匯出獵捕主題或加固優先順序</td></tr>
+            <tr><td>成功標準</td><td>無</td><td>例如：≥1 個可驗證 Hunt 假設＋消費者簽收</td></tr>
+          </table>
+          <div class="flow">
+            <div class="flow-caption">PIR 卡片最小欄位</div>
+            <div class="flow-row">
+              <div class="flow-step"><span class="n">Q</span>問題</div>
+              <span class="flow-arrow">→</span>
+              <div class="flow-step"><span class="n">P</span>優先序</div>
+              <span class="flow-arrow">→</span>
+              <div class="flow-step"><span class="n">C</span>消費者</div>
+              <span class="flow-arrow">→</span>
+              <div class="flow-step"><span class="n">D</span>截止</div>
+              <span class="flow-arrow">→</span>
+              <div class="flow-step em"><span class="n">S</span>成功標準</div>
+            </div>
+          </div>
+          <div class="teach-block">
+            <h4>深入理解</h4>
+            <ul>
+              <li><strong>弱：</strong>「關注勒索軟體。」<strong>強：</strong>「未來 90 天，哪些勒索集團以電信／MSP 為目標？其初始存取與雙重勒索手法為何？我們哪些對外服務最可能被打？」</li>
+              <li>PIR 數量要可控：團隊同時追 5–10 條高優先即可；太多等於沒有優先。</li>
+              <li>每條 PIR 應標消費者（Hunt Lead、SOC 主管等），否則產出格式會漂回「通用長報告」。</li>
+              <li>成功標準要可驗收：「產出一篇報告」太弱；「產出 ≥1 個可驗證獵捕假設並由 Hunt 簽收」才夠硬。</li>
+            </ul>
+          </div>
+          <div class="example-box">
+            <span class="ex-label">實例 · PIR 卡片模板</span>
+            <p><strong>問題：</strong>未來 90 天哪些勒索集團以電信 MSP 為目標？初始存取與雙重勒索手法為何？</p>
+            <p><strong>優先順序：</strong>高｜<strong>消費者：</strong>Hunt Lead、SOC 主管｜<strong>截止：</strong>每雙週更新｜<strong>成功標準：</strong>產出 ≥1 個可驗證獵捕假設＋對外入口風險清單</p>
+          </div>
+          <div class="pitfall"><strong>常見錯誤：</strong>把 PIR 寫成工作項目（「每天收 feed」）——那是蒐集活動，不是情報需求問題。</div>
+          <div class="memo"><strong>記憶口訣：</strong>PIR 要能「被回答、有範圍、能決策、有主人」——口號進不了看板。</div>
+        </div>
+      </div>
+
+      <div class="concept">
+        <h3>3. SIR、RFI 與 EEFI</h3>
+        <p>需求有層級。搞混層級會讓單位永遠救火、或永遠只做細碎查詢而看不見戰略問題：</p>
+        <ul>
+          <li><strong>PIR（Priority）：</strong>最高優先、對決策影響大的核心問題。</li>
+          <li><strong>SIR（Specific／Standing Intelligence Requirements）：</strong>支撐 PIR 的較細問題，或例行持續追蹤項。</li>
+          <li><strong>RFI（Request for Information）：</strong>事件中突然需要的臨時資訊請求（「這個域名跟誰有關？」）。</li>
+          <li><strong>EEFI（Essential Elements of Friendly Information）：</strong>我方敏感資訊要素——對手可能想蒐集什麼（如維運帳號命名慣例、未公開閘道位址）；用於防制外洩與 OPSEC，必要時在課程提及。</li>
+        </ul>
+        <p class="why"><strong>為何重要：</strong>臨時 RFI 很重要，但不能排擠所有 PIR——否則單位永遠 reactive。電信火場每天都有「查一下這個 IP」，若無配額管理，追蹤隊會變成 SOC 的 enrichment 客服。</p>
+        <div class="viz-block" data-enriched="1">
+          <div class="flow">
+            <div class="flow-caption">PIR → SIR → RFI 層級關係</div>
+            <div class="flow-row">
+              <div class="flow-step em"><span class="n">PIR</span>優先情報需求</div>
+              <span class="flow-arrow">↓</span>
+              <div class="flow-step"><span class="n">SIR</span>支撐性細問題</div>
+              <span class="flow-arrow">↔</span>
+              <div class="flow-step"><span class="n">RFI</span>臨時資訊請求</div>
+            </div>
+          </div>
+          <div class="role-map">
+            <div class="role-chip"><div class="who">PIR</div><div class="do">季度／主題級：誰在打電信 VPN？</div></div>
+            <div class="role-chip"><div class="who">SIR</div><div class="do">例行：某 CVE 在野利用是否關聯已知 Intrusion Set</div></div>
+            <div class="role-chip"><div class="who">RFI</div><div class="do">火場 24h：此域名屬哪個對手基礎設施？</div></div>
+            <div class="role-chip"><div class="who">EEFI</div><div class="do">防制：對手可能想摸清的我方維運資訊</div></div>
+          </div>
+          <div class="teach-block">
+            <h4>深入理解</h4>
+            <ul>
+              <li>建議配額：例如每週 RFI 工時上限 30%，其餘鎖定 PIR／SIR——用數字保護優先情報。</li>
+              <li>好的 RFI 也要文件化：提問者、時限、用途（封鎖／Hunt／通報），避免口頭來回無紀錄。</li>
+              <li>SIR 可「站立」長期追蹤（Standing），但應定期檢討是否仍支撐某條 PIR；孤兒 SIR 要淘汰。</li>
+              <li>EEFI 提醒藍隊：情報單位自己也可能成為對手 OSINT 目標——對外簡報與社群發言需 OPSEC。</li>
+            </ul>
+          </div>
+          <div class="example-box">
+            <span class="ex-label">實例 · 對照</span>
+            <div class="ex-grid">
+              <div class="ex-item"><strong>PIR</strong>未來 90 天哪些對手以 VPN 漏洞打電信？</div>
+              <div class="ex-item"><strong>SIR</strong>CVE-2024-xxxx 在野利用是否與已知 Intrusion Set 關聯？</div>
+              <div class="ex-item"><strong>RFI</strong>事件中這個域名跟哪個對手有關？（24h 內答覆）</div>
+            </div>
+          </div>
+          <div class="pitfall"><strong>常見錯誤：</strong>把所有臨時查詢都升格成「新 PIR」——看板爆炸、真正優先問題失焦。</div>
+          <div class="memo"><strong>記憶口訣：</strong>RFI 救火可以，但不能讓 PIR 永遠排不上隊——否則單位永遠 reactive。</div>
+        </div>
+      </div>
+
+      <div class="concept">
+        <h3>4. 需求工程：與業務風險對齊</h3>
+        <p>PIR 不該從「網路上最近流行什麼」憑空長出，而應從<strong>業務風險與資產關鍵性</strong>匯出。這就是需求工程：把組織語言轉成情報問題。</p>
+        <ul>
+          <li><strong>關鍵業務服務：</strong>通話／數據核心、計費、客服、企業專線等。</li>
+          <li><strong>高價值資產：</strong>維運帳號、對外入口、目錄服務、備份與金鑰、OT／工控介面（若適用）。</li>
+          <li><strong>合規義務：</strong>個資、關鍵基礎設施防護、供應商管理要求。</li>
+          <li><strong>近期變更：</strong>新系統上線、併購、大型活動、供應商遠端維運窗口擴大。</li>
+        </ul>
+        <p class="why"><strong>為何重要：</strong>對齊業務後，管理層才看得懂為什麼要投資 CTI／Hunt；Hunt 也才知道「先查哪片資產」。脫離業務的 PIR 容易變成追蹤隊自嗨的研究題。</p>
+        <div class="viz-block" data-enriched="1">
+          <div class="flow">
+            <div class="flow-caption">從業務風險匯出 PIR</div>
+            <div class="flow-row">
+              <div class="flow-step"><span class="n">1</span>關鍵業務服務</div>
+              <span class="flow-arrow">→</span>
+              <div class="flow-step"><span class="n">2</span>高價值資產</div>
+              <span class="flow-arrow">→</span>
+              <div class="flow-step"><span class="n">3</span>合規／近期變更</div>
+              <span class="flow-arrow">→</span>
+              <div class="flow-step em"><span class="n">4</span>PIR 問題</div>
+            </div>
+          </div>
+          <div class="flow-stack">
+            <div class="layer"><span class="layer-name">業務</span><span>核心網可用性、客戶資料機密、計費完整性</span></div>
+            <div class="layer"><span class="layer-name">資產</span><span>VPN／跳板、維運帳號、郵件閘道、供應商遠端入口</span></div>
+            <div class="layer"><span class="layer-name">威脅問題</span><span>誰在打這類入口？用什麼初始存取？我們哪裡最可能被打？</span></div>
+          </div>
+          <div class="teach-block">
+            <h4>深入理解</h4>
+            <ul>
+              <li>優先排序可用簡單矩陣：業務影響 × 對手能力視窗 × 我們覆蓋缺口——分數高者進 PIR 看板。</li>
+              <li>「近期變更」是最容易漏的輸入：新上線的管理介面、臨時開放的供應商存取，往往還沒進監控就先暴露。</li>
+              <li>與 #01 CIA 對照：可用性導向服務（核心網）與機密導向系統（CRM）的 PIR 問法不同。</li>
+              <li>需求工程產出應<strong>文件化</strong>：來源訪談（誰說這個風險重要）、日期、對應 PIR 編號——方便季度評審。</li>
+            </ul>
+          </div>
+          <div class="example-box">
+            <span class="ex-label">實例 · CHT 對齊</span>
+            <div class="ex-grid">
+              <div class="ex-item"><strong>資產</strong>核心網與資安維運帳號、對外 VPN 閘道</div>
+              <div class="ex-item"><strong>風險</strong>供應商遠端維運入口擴大、釣魚針對 IT 人員</div>
+              <div class="ex-item"><strong>PIR</strong>哪些對手近期以 IT／維運人員釣魚取得雲端或 VPN 登入？手法與基礎設施特徵為何？</div>
+            </div>
+          </div>
+          <div class="pitfall"><strong>常見錯誤：</strong>只跟著全球熱門威脅走，忽略自家「對外入口＋高權限帳號」才是電信最痛的攻擊面。</div>
+          <div class="memo"><strong>記憶口訣：</strong>業務 → 資產 → 變更 → 問題——PIR 從風險長出來，不從熱搜長出來。</div>
+        </div>
+      </div>
+
+      <div class="concept">
+        <h3>5. 回饋迴路最小設計</h3>
+        <p>回饋是生命週期的最後一環，也是下一輪需求的起點。沒有回饋，Day 1 的「可行動」無法被驗證。最小可行設計：</p>
+        <ul>
+          <li><strong>SOC：</strong>IOC／規則命中後標註「有用／誤報／過期」。</li>
+          <li><strong>Hunt：</strong>假設驗證結果（證實／否定／資料不足）回寫。</li>
+          <li><strong>IR：</strong>事件結案後的 Lessons Learned 進入知識庫。</li>
+          <li><strong>CTI：</strong>每季檢討 PIR 存活率與產出採用率；淘汰無效 PIR／過期 IOC。</li>
+        </ul>
+        <p class="why"><strong>為何重要：</strong>一張一頁紙回饋表單給 L2 勾選，比口頭「好像有用」強一百倍。電信 SOC 工單量大——回饋機制必須<strong>極低摩擦</strong>，否則形同虛設。</p>
+        <div class="viz-block" data-enriched="1">
+          <div class="flow">
+            <div class="flow-caption">最小回饋迴路</div>
+            <div class="flow-row">
+              <div class="flow-step em"><span class="n">CTI</span>釋出情報</div>
+              <span class="flow-arrow">→</span>
+              <div class="flow-step"><span class="n">SOC/Hunt</span>使用並標註</div>
+              <span class="flow-arrow">→</span>
+              <div class="flow-step"><span class="n">IR</span>結案 Lessons</div>
+              <span class="flow-arrow">→</span>
+              <div class="flow-step em"><span class="n">CTI</span>修訂 PIR</div>
+            </div>
+          </div>
+          <div class="role-map">
+            <div class="role-chip"><div class="who">SOC</div><div class="do">IOC 命中後標註：有用／誤報／過期</div></div>
+            <div class="role-chip"><div class="who">Hunt</div><div class="do">假設驗證：證實／否定／資料不足</div></div>
+            <div class="role-chip"><div class="who">IR</div><div class="do">事件結案 Lessons Learned 回寫知識庫</div></div>
+            <div class="role-chip"><div class="who">CTI</div><div class="do">季度 PIR 評審：存活率、採用率、淘汰清單</div></div>
+          </div>
+          <div class="chart-bars">
+            <div class="chart-bar-row"><span>有回饋欄的採用率</span><div class="chart-bar-track"><div class="chart-bar-fill" style="width:75%"></div></div><span class="pct">↑</span></div>
+            <div class="chart-bar-row"><span>單向推播的採用率</span><div class="chart-bar-track"><div class="chart-bar-fill" style="width:20%"></div></div><span class="pct">低</span></div>
+            <div class="chart-bar-row"><span>季度 PIR 淘汰比例（健康）</span><div class="chart-bar-track"><div class="chart-bar-fill" style="width:40%"></div></div><span class="pct">約 3–5 成</span></div>
+          </div>
+          <div class="teach-block">
+            <h4>深入理解</h4>
+            <ul>
+              <li>回饋欄位建議內嵌在工單／TIP／郵件範本最後三行——不要另開系統增加摩擦。</li>
+              <li>Hunt「資料不足」也是寶貴回饋：代表遙測覆蓋缺口，可轉成檢測工程或資產盤點議題。</li>
+              <li>健康的 PIR 看板會定期淘汰——永久不變的 PIR 清單通常代表沒人評審。</li>
+              <li>回饋數據可支撐 #05 KPI：相關性、命中、時效、可行動——今天先把管線接通。</li>
+            </ul>
+          </div>
+          <div class="example-box">
+            <span class="ex-label">實例 · 一頁紙回饋表單（給 SOC L2）</span>
+            <p>情報編號｜採用結果（有用／誤報／過期／未使用）｜若誤報：原因一句｜是否建議調整 TTL／置信度｜（選填）是否衍生 Hunt／規則需求。</p>
+          </div>
+          <div class="pitfall"><strong>常見錯誤：</strong>只統計「發佈量」不統計「回饋率／採用率」——帳面上很努力，實際上閉環從未合上。</div>
+          <div class="memo"><strong>記憶口訣：</strong>釋出 → 標註 → 結案 Lessons → 修 PIR——回饋是下一輪需求的燃料。</div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>獵捕／追蹤對照</h2>
+      <div class="panel">
+        <p>Day 2 把 CTI 從「概念」推進到<strong>可運轉的需求與閉環</strong>。以下說明今日主題如何落在 CHT 獵捕組與追蹤隊：</p>
+        <table class="compare">
+          <tr><th>今日主題</th><th>追蹤隊（CTI）做什麼</th><th>獵捕組（Hunt）怎麼用</th></tr>
+          <tr><td>情報生命週期</td><td>守護六段閉環；避免停在蒐集／轉發</td><td>在「分析／傳播」段接手作戰主題；在「回饋」段回寫驗證結果</td></tr>
+          <tr><td>PIR</td><td>主持 PIR 看板、優先序與成功標準</td><td>參與提出／評審 PIR；把高優先 PIR 拆成可驗證假設</td></tr>
+          <tr><td>SIR／RFI</td><td>管理層級與 RFI 配額，保護 PIR 時間</td><td>事件協作可提 RFI；日常主題用 SIR／PIR，不拿臨時查詢取代專題</td></tr>
+          <tr><td>業務風險對齊</td><td>訪談業務／資產負責人，匯出 PIR</td><td>依資產關鍵性排 Hunt 範圍（維運帳號、VPN、供應商入口優先）</td></tr>
+          <tr><td>回饋迴路</td><td>提供低摩擦回饋欄、季度評審採用率</td><td>每則假設結案必標：證實／否定／資料不足——驅動 PIR 進化</td></tr>
+        </table>
+        <div class="memo"><strong>CHT 協作口訣：</strong>追蹤問對問題（PIR）→ 獵捕驗證假設 → 雙方回寫結果 → PIR 進化——沒有回饋就沒有下一個更好的問題。</div>
+      </div>
+    </section>
+
+    <section>
+      <h2>課堂活動</h2>
+      <div class="panel">
+        <ol>
+          <li><strong>PIR 卡片：</strong>把作業 5 題改成正式 PIR 卡（問題、優先順序、消費者、截止、成功標準）。</li>
+          <li><strong>生命週期角色扮演：</strong>六人各守一段，傳一個「半成品」看卡在哪（過蒐集／無處理／無回饋）。</li>
+          <li><strong>回饋表單：</strong>設計一張一頁紙「回饋表單」給 SOC L2 勾選；互評摩擦是否夠低。</li>
+        </ol>
+      </div>
+    </section>
+
+    <section>
+      <h2>關鍵詞</h2>
+      <div class="tag-row">
+        <span class="tag">Intelligence Cycle</span><span class="tag">PIR</span><span class="tag">SIR</span>
+        <span class="tag">RFI</span><span class="tag">EEFI</span><span class="tag">Feedback Loop</span>
+        <span class="tag">Prioritization</span><span class="tag">Requirements Engineering</span>
+      </div>
+    </section>
+
+    <section>
+      <h2>自評清單</h2>
+      <ul class="checklist">
+        <li>能依序說出生命週期六段，並各舉輸入／輸出一例</li>
+        <li>能把口號改成可回答的 PIR</li>
+        <li>能區分 PIR、SIR、RFI（及 EEFI 若已提及）</li>
+        <li>能解釋為何回饋不可或缺，並指出「只轉發 IOC」卡在哪幾段缺失</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>作業</h2>
+      <div class="note">選你寫的最高優先 PIR：列出可能來源型別至少 5 種（例如：公開 APT 報告、漏洞情報、內部釣魚告警、DNS 遙測、閉源動態…），標註各來源可能偏差。明日 Day 3 使用。</div>
+    </section>
+
+    <div class="pager">
+      <a href="day-01.html">← Day 1</a>
+      <a href="day-03.html">Day 3 來源與評等 →</a>
+    </div>
+    <p class="footer">#02 CTI Foundations · Day 2／5 · CHT 網路獵捕組／追蹤隊</p>
+  </div>
+</body>
+</html>

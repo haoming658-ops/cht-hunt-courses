@@ -1,0 +1,1472 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="format-detection" content="telephone=no" />
+  <title>Day 5 · 圍堵策略 · #04</title>
+  <!-- cht-inline-css: 雲端／手機單檔可讀；來源 styles.css -->
+  <style id="cht-inline-css">
+:root {
+  --bg: #0f1419;
+  --bg-elevated: #1a222d;
+  --bg-soft: #243041;
+  --border: #2f3d4f;
+  --text: #e8eef4;
+  --muted: #8b9cb0;
+  --accent: #3d9cf0;
+  --accent-soft: rgba(61, 156, 240, 0.14);
+  --foundational: #3db88a;
+  --intermediate: #e0a03c;
+  --advanced: #e06b6b;
+  --ot: #9b7bed;
+  --radius: 12px;
+  --font: "Segoe UI", "PingFang TC", "PingFang SC", "Microsoft JhengHei", "Microsoft YaHei", "Noto Sans TC", sans-serif;
+  --mono: "Cascadia Code", "Consolas", "Courier New", monospace;
+  --pad-x: clamp(0.85rem, 3.5vw, 1.25rem);
+  --touch: 2.75rem;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font);
+  background:
+    radial-gradient(1200px 600px at 10% -10%, rgba(61, 156, 240, 0.12), transparent 55%),
+    radial-gradient(900px 500px at 100% 0%, rgba(61, 184, 138, 0.08), transparent 50%),
+    var(--bg);
+  color: var(--text);
+  line-height: 1.65;
+  min-height: 100vh;
+  overflow-x: hidden;
+  padding-left: env(safe-area-inset-left, 0);
+  padding-right: env(safe-area-inset-right, 0);
+  padding-bottom: env(safe-area-inset-bottom, 0);
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+img,
+svg,
+video {
+  max-width: 100%;
+  height: auto;
+}
+
+a:focus-visible,
+.day-nav a:focus-visible,
+.pager a:focus-visible,
+.course-row:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.wrap {
+  width: min(1080px, 100%);
+  margin: 0 auto;
+  padding: 1.25rem var(--pad-x) calc(3.5rem + env(safe-area-inset-bottom, 0));
+  max-width: 100%;
+}
+
+.topnav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.25rem;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 0 1.5rem;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 2rem;
+}
+
+.brand {
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.brand span {
+  color: var(--accent);
+}
+
+.nav-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+  font-size: 0.92rem;
+}
+
+.nav-links a {
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.nav-links a:hover {
+  color: var(--text);
+}
+
+.hero {
+  margin-bottom: 2.5rem;
+}
+
+.hero .eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+  margin-bottom: 0.75rem;
+}
+
+.badge {
+  display: inline-block;
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.badge.foundational {
+  background: rgba(61, 184, 138, 0.15);
+  color: var(--foundational);
+}
+
+.badge.intermediate {
+  background: rgba(224, 160, 60, 0.15);
+  color: var(--intermediate);
+}
+
+.badge.advanced {
+  background: rgba(224, 107, 107, 0.15);
+  color: var(--advanced);
+}
+
+.badge.ot {
+  background: rgba(155, 123, 237, 0.15);
+  color: var(--ot);
+}
+
+h1 {
+  font-size: clamp(1.75rem, 3vw, 2.4rem);
+  line-height: 1.25;
+  margin: 0 0 0.75rem;
+  font-weight: 700;
+}
+
+.subtitle {
+  color: var(--muted);
+  font-size: 1.05rem;
+  max-width: 52rem;
+  margin: 0;
+}
+
+.meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 0.85rem;
+  margin: 1.75rem 0 0;
+}
+
+.meta-card {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0.9rem 1rem;
+}
+
+.meta-card .label {
+  display: block;
+  color: var(--muted);
+  font-size: 0.78rem;
+  margin-bottom: 0.25rem;
+}
+
+.meta-card .value {
+  font-weight: 600;
+  font-size: 0.98rem;
+}
+
+section {
+  margin: 2.25rem 0;
+}
+
+section h2 {
+  font-size: 1.25rem;
+  margin: 0 0 1rem;
+  padding-bottom: 0.55rem;
+  border-bottom: 1px solid var(--border);
+}
+
+section h3 {
+  font-size: 1.02rem;
+  margin: 1.25rem 0 0.5rem;
+}
+
+.panel {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.15rem 1.25rem;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.panel + .panel {
+  margin-top: 0.85rem;
+}
+
+ul,
+ol {
+  margin: 0.4rem 0 0;
+  padding-left: 1.25rem;
+}
+
+li {
+  margin: 0.35rem 0;
+}
+
+li::marker {
+  color: var(--accent);
+}
+
+.day-list {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.day {
+  display: grid;
+  grid-template-columns: 4.5rem 1fr;
+  gap: 1rem;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem 1.1rem;
+}
+
+.day .n {
+  font-family: var(--mono);
+  font-size: 0.85rem;
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.day h3 {
+  margin: 0 0 0.35rem;
+  font-size: 0.98rem;
+}
+
+.day p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+.tag-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-top: 0.75rem;
+}
+
+.tag {
+  font-size: 0.78rem;
+  padding: 0.2rem 0.55rem;
+  border-radius: 6px;
+  background: var(--bg-soft);
+  color: var(--muted);
+  border: 1px solid var(--border);
+}
+
+.two-col {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 0.85rem;
+}
+
+.note {
+  border-left: 3px solid var(--accent);
+  background: var(--accent-soft);
+  padding: 0.9rem 1rem;
+  border-radius: 0 var(--radius) var(--radius) 0;
+  color: var(--text);
+  font-size: 0.95rem;
+}
+
+.pager {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 3rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--border);
+}
+
+.pager a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.65rem 1rem;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  text-decoration: none;
+  font-size: 0.9rem;
+}
+
+.pager a:hover {
+  border-color: var(--accent);
+  text-decoration: none;
+}
+
+.footer {
+  margin-top: 2.5rem;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+/* Index */
+.timeline {
+  display: grid;
+  gap: 0.7rem;
+}
+
+.course-row {
+  display: grid;
+  grid-template-columns: 3rem 1fr auto;
+  gap: 1rem;
+  align-items: center;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem 1.15rem;
+  text-decoration: none;
+  color: inherit;
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+
+.course-row:hover {
+  border-color: var(--accent);
+  transform: translateY(-1px);
+  text-decoration: none;
+}
+
+.course-row .num {
+  font-family: var(--mono);
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.course-row h3 {
+  margin: 0.2rem 0 0.15rem;
+  font-size: 1rem;
+}
+
+.course-row .en {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.course-row .when {
+  text-align: right;
+  font-size: 0.85rem;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1rem 0 1.5rem;
+}
+
+.filters span {
+  font-size: 0.8rem;
+  color: var(--muted);
+  padding: 0.35rem 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+}
+
+.concept {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.1rem 1.2rem;
+  margin: 0.75rem 0;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.concept h3 {
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
+  color: var(--accent);
+}
+
+.concept p {
+  margin: 0.4rem 0;
+  color: var(--text);
+}
+
+.concept .why {
+  color: var(--muted);
+  font-size: 0.92rem;
+  border-top: 1px dashed var(--border);
+  margin-top: 0.75rem;
+  padding-top: 0.65rem;
+}
+
+.checklist {
+  list-style: none;
+  padding-left: 0;
+}
+
+.checklist li {
+  position: relative;
+  padding: 0.45rem 0.5rem 0.45rem 1.85rem;
+  margin: 0.25rem 0;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.checklist li::before {
+  content: "☐";
+  position: absolute;
+  left: 0.65rem;
+  color: var(--accent);
+}
+
+.schedule-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+}
+
+.schedule-table th,
+.schedule-table td {
+  border: 1px solid var(--border);
+  padding: 0.65rem 0.75rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+.schedule-table th {
+  background: var(--bg-soft);
+  color: var(--muted);
+  font-weight: 600;
+  width: 6.5rem;
+}
+
+.day-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 1rem 0 0;
+}
+
+.day-nav a {
+  display: inline-block;
+  min-width: 2.4rem;
+  text-align: center;
+  padding: 0.35rem 0.5rem;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 0.82rem;
+  font-family: var(--mono);
+}
+
+.day-nav a:hover,
+.day-nav a.current {
+  border-color: var(--accent);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.day-nav a.current {
+  background: var(--accent-soft);
+}
+
+/* —— 視覺化：實例、流程、記憶卡 —— */
+.viz-block {
+  margin-top: 1rem;
+  display: grid;
+  gap: 0.75rem;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.example-box {
+  background: rgba(61, 184, 138, 0.08);
+  border: 1px solid rgba(61, 184, 138, 0.35);
+  border-radius: 10px;
+  padding: 0.85rem 1rem;
+}
+
+.example-box .ex-label {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--foundational);
+  margin-bottom: 0.45rem;
+}
+
+.example-box p {
+  margin: 0.35rem 0;
+  font-size: 0.92rem;
+}
+
+.example-box .ex-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 0.55rem;
+  margin-top: 0.55rem;
+}
+
+.example-box .ex-item {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.55rem 0.65rem;
+  font-size: 0.88rem;
+}
+
+.example-box .ex-item strong {
+  display: block;
+  color: var(--accent);
+  font-size: 0.78rem;
+  margin-bottom: 0.2rem;
+}
+
+.flow {
+  background: var(--bg-soft);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.9rem 0.85rem;
+  overflow-x: auto;
+}
+
+.flow .flow-caption {
+  font-size: 0.78rem;
+  color: var(--muted);
+  margin-bottom: 0.65rem;
+  font-weight: 600;
+}
+
+.flow-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 0.35rem;
+  justify-content: flex-start;
+}
+
+.flow-step {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.55rem 0.7rem;
+  min-width: 5.5rem;
+  max-width: 9.5rem;
+  flex: 1 1 auto;
+  text-align: center;
+  font-size: 0.82rem;
+  line-height: 1.35;
+}
+
+.flow-step .n {
+  display: block;
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  color: var(--accent);
+  margin-bottom: 0.2rem;
+}
+
+.flow-step.em {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.flow-arrow {
+  display: flex;
+  align-items: center;
+  color: var(--muted);
+  font-size: 1.1rem;
+  padding: 0 0.1rem;
+  flex: 0 0 auto;
+}
+
+.flow-stack {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.layer {
+  display: grid;
+  grid-template-columns: 6.5rem 1fr;
+  gap: 0.6rem;
+  align-items: center;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.45rem 0.65rem;
+  font-size: 0.88rem;
+}
+
+.layer .layer-name {
+  font-weight: 700;
+  font-size: 0.8rem;
+  color: var(--accent);
+  text-align: center;
+  padding: 0.35rem;
+  background: var(--accent-soft);
+  border-radius: 6px;
+}
+
+.triad {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.55rem;
+}
+
+.triad-card {
+  text-align: center;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.75rem 0.5rem;
+}
+
+.triad-card .letter {
+  width: 2.4rem;
+  height: 2.4rem;
+  margin: 0 auto 0.45rem;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 1.1rem;
+  color: #0f1419;
+}
+
+.triad-card.c .letter { background: #3d9cf0; }
+.triad-card.i .letter { background: #e0a03c; }
+.triad-card.a .letter { background: #3db88a; }
+
+.triad-card .name {
+  font-weight: 700;
+  font-size: 0.85rem;
+  margin-bottom: 0.25rem;
+}
+
+.triad-card .desc {
+  font-size: 0.78rem;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+.role-map {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 0.5rem;
+}
+
+.role-chip {
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  padding: 0.65rem 0.7rem;
+  background: var(--bg-elevated);
+  font-size: 0.85rem;
+}
+
+.role-chip .who {
+  font-weight: 700;
+  color: var(--accent);
+  margin-bottom: 0.25rem;
+  font-size: 0.9rem;
+}
+
+.role-chip .do {
+  color: var(--muted);
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+
+.memo {
+  border-left: 3px solid var(--intermediate);
+  background: rgba(224, 160, 60, 0.1);
+  padding: 0.65rem 0.85rem;
+  border-radius: 0 8px 8px 0;
+  font-size: 0.9rem;
+}
+
+.memo strong {
+  color: var(--intermediate);
+}
+
+.teach-block {
+  margin: 0.75rem 0 0;
+  padding: 0.85rem 1rem;
+  background: rgba(61, 156, 240, 0.07);
+  border: 1px dashed var(--border);
+  border-radius: 10px;
+  font-size: 0.92rem;
+}
+
+.teach-block h4 {
+  margin: 0 0 0.45rem;
+  font-size: 0.88rem;
+  color: var(--accent);
+}
+
+.teach-block ul {
+  margin: 0.35rem 0 0;
+}
+
+.chart-bars {
+  display: grid;
+  gap: 0.45rem;
+  margin-top: 0.5rem;
+}
+
+.chart-bar-row {
+  display: grid;
+  grid-template-columns: 6.5rem 1fr 2.5rem;
+  gap: 0.5rem;
+  align-items: center;
+  font-size: 0.82rem;
+}
+
+.chart-bar-track {
+  height: 0.65rem;
+  background: var(--bg);
+  border-radius: 999px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+
+.chart-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent), var(--foundational));
+  border-radius: 999px;
+}
+
+.chart-bar-row .pct {
+  font-family: var(--mono);
+  color: var(--muted);
+  text-align: right;
+}
+
+.pitfall {
+  margin-top: 0.65rem;
+  padding: 0.65rem 0.85rem;
+  border-radius: 8px;
+  border: 1px solid rgba(224, 107, 107, 0.35);
+  background: rgba(224, 107, 107, 0.08);
+  font-size: 0.9rem;
+}
+
+.pitfall strong {
+  color: var(--advanced);
+}
+
+.compare {
+  width: 100%;
+  min-width: 32rem;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+  margin-top: 0.5rem;
+}
+
+@media (min-width: 821px) {
+  .compare {
+    min-width: 0;
+  }
+}
+
+.compare th,
+.compare td {
+  border: 1px solid var(--border);
+  padding: 0.5rem 0.6rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+.compare th {
+  background: var(--bg-soft);
+  color: var(--muted);
+  font-weight: 600;
+}
+
+/* —— 平板（≤1024px） —— */
+@media (max-width: 1024px) {
+  .wrap {
+    padding-top: 1rem;
+  }
+
+  .meta-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .two-col {
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  }
+
+  .role-map {
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  }
+
+  .day-nav a {
+    min-width: var(--touch);
+    min-height: var(--touch);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.45rem 0.55rem;
+  }
+
+  .pager a {
+    min-height: var(--touch);
+  }
+
+  .nav-links a {
+    padding: 0.35rem 0.15rem;
+    min-height: 2.4rem;
+    display: inline-flex;
+    align-items: center;
+  }
+}
+
+/* —— 小平板／大手機（≤820px） —— */
+@media (max-width: 820px) {
+  h1 {
+    font-size: clamp(1.45rem, 5.5vw, 1.9rem);
+  }
+
+  .subtitle {
+    font-size: 0.98rem;
+  }
+
+  section {
+    margin: 1.6rem 0;
+  }
+
+  section h2 {
+    font-size: 1.12rem;
+  }
+
+  .panel,
+  .concept {
+    padding: 0.95rem 1rem;
+  }
+
+  .triad {
+    grid-template-columns: 1fr;
+  }
+
+  .layer {
+    grid-template-columns: 1fr;
+  }
+
+  .day {
+    grid-template-columns: 1fr;
+    gap: 0.35rem;
+  }
+
+  .course-row {
+    grid-template-columns: 2.5rem 1fr;
+    gap: 0.75rem;
+    padding: 0.9rem 1rem;
+  }
+
+  .course-row .when {
+    grid-column: 2;
+    text-align: left;
+    white-space: normal;
+  }
+
+  .chart-bar-row {
+    grid-template-columns: minmax(0, 1fr) 2.4rem;
+    grid-template-areas:
+      "label pct"
+      "bar bar";
+  }
+
+  .chart-bar-row > span:first-child {
+    grid-area: label;
+    font-size: 0.8rem;
+  }
+
+  .chart-bar-row .chart-bar-track {
+    grid-area: bar;
+  }
+
+  .chart-bar-row .pct {
+    grid-area: pct;
+  }
+
+  .flow-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .flow-step {
+    max-width: none;
+    width: 100%;
+    min-width: 0;
+    text-align: left;
+  }
+
+  .flow-arrow {
+    justify-content: center;
+    transform: rotate(90deg);
+    padding: 0.1rem 0;
+    font-size: 0.95rem;
+  }
+
+  .example-box .ex-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .day-nav {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: rgba(15, 20, 25, 0.94);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    padding: 0.55rem 0.15rem;
+    margin: 0.85rem -0.15rem 0;
+    border-bottom: 1px solid var(--border);
+    gap: 0.35rem;
+  }
+
+  .topnav {
+    gap: 0.5rem 0.75rem;
+    padding-bottom: 1rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .brand {
+    font-size: 0.95rem;
+  }
+
+  .nav-links {
+    width: 100%;
+    gap: 0.55rem 0.85rem;
+    font-size: 0.88rem;
+  }
+}
+
+/* —— 手機（≤640px） —— */
+@media (max-width: 640px) {
+  .wrap {
+    padding-top: 0.75rem;
+    padding-bottom: calc(2.75rem + env(safe-area-inset-bottom, 0));
+  }
+
+  .meta-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .meta-card .value {
+    font-size: 0.95rem;
+    line-height: 1.4;
+  }
+
+  .schedule-table,
+  .schedule-table tbody,
+  .schedule-table tr,
+  .schedule-table th,
+  .schedule-table td {
+    display: block;
+    width: 100%;
+  }
+
+  .schedule-table thead {
+    display: none;
+  }
+
+  .schedule-table tr {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin-bottom: 0.65rem;
+    overflow: hidden;
+  }
+
+  .schedule-table th {
+    width: 100%;
+    border: none;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg-soft);
+    padding: 0.55rem 0.75rem;
+  }
+
+  .schedule-table td {
+    border: none;
+    padding: 0.7rem 0.75rem 0.85rem;
+  }
+
+  .compare {
+    min-width: 28rem;
+    font-size: 0.82rem;
+  }
+
+  .compare th,
+  .compare td {
+    padding: 0.45rem 0.5rem;
+  }
+
+  .pager {
+    flex-direction: column;
+  }
+
+  .pager a {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .hero {
+    margin-bottom: 1.5rem;
+  }
+
+  .hero .eyebrow {
+    flex-wrap: wrap;
+    line-height: 1.5;
+  }
+
+  .badge {
+    white-space: normal;
+    line-height: 1.3;
+  }
+
+  .note,
+  .memo,
+  .pitfall,
+  .teach-block {
+    font-size: 0.9rem;
+  }
+
+  .teach-block,
+  .example-box {
+    padding: 0.75rem 0.85rem;
+  }
+
+  ul,
+  ol {
+    padding-left: 1.1rem;
+  }
+
+  .course-row h3 {
+    font-size: 0.95rem;
+  }
+
+  .filters {
+    gap: 0.4rem;
+  }
+
+  .filters span {
+    font-size: 0.75rem;
+    padding: 0.3rem 0.55rem;
+  }
+}
+
+/* —— 超窄螢幕（≤400px） —— */
+@media (max-width: 400px) {
+  .day-nav a {
+    min-width: 2.45rem;
+    min-height: 2.45rem;
+    font-size: 0.78rem;
+  }
+
+  .compare {
+    min-width: 24rem;
+  }
+
+  h1 {
+    font-size: 1.35rem;
+  }
+}
+
+/* 平板橫向：維持 triad 三欄 */
+@media (min-width: 641px) and (max-width: 1024px) and (orientation: landscape) {
+  .triad {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media print {
+  body {
+    background: #fff;
+    color: #111;
+    overflow: visible;
+  }
+
+  .topnav,
+  .day-nav,
+  .pager {
+    position: static;
+  }
+
+  .wrap {
+    width: 100%;
+    max-width: none;
+    padding: 0;
+  }
+
+  .panel,
+  .concept,
+  .course-row {
+    break-inside: avoid;
+  }
+}
+
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <nav class="topnav">
+      <a class="brand" href="../index.html">CHT <span>Hunt / Track</span></a>
+      <div class="nav-links">
+        <a href="day-04.html">← Day 4</a>
+        <a href="../04-incident-response.html">#04 課程首頁</a>
+        <a href="day-06.html">Day 6 →</a>
+      </div>
+    </nav>
+
+    <header class="hero">
+      <div class="eyebrow"><span class="badge intermediate">#04 Incident Response</span> · 10/9（預計）</div>
+      <h1>Day 5 · 圍堵策略</h1>
+      <p class="subtitle">圍堵是止損不是結局：選擇短期／長期措施，評估打草驚蛇與證據丟失，協調網路／身分／郵件執行，並記錄每項行動的效果與副作用。</p>
+      <div class="day-nav">
+        <a href="day-01.html">D1</a><a href="day-02.html">D2</a><a href="day-03.html">D3</a><a href="day-04.html">D4</a>
+        <a class="current" href="day-05.html">D5</a>
+        <a href="day-06.html">D6</a><a href="day-07.html">D7</a><a href="day-08.html">D8</a><a href="day-09.html">D9</a><a href="day-10.html">D10</a>
+      </div>
+    </header>
+
+    <section>
+      <h2>本日目標</h2>
+      <div class="panel">
+        <ul>
+          <li>依情境選擇短期／長期圍堵措施（主機、帳號、網路、郵件、IOC）</li>
+          <li>評估打草驚蛇與證據丟失風險，做出可辯護決策</li>
+          <li>協調網路／身分／郵件／業務團隊執行與回滾</li>
+          <li>記錄每項圍堵的效果、副作用與驗證方式</li>
+        </ul>
+      </div>
+    </section>
+
+    <section>
+      <h2>建議時段安排</h2>
+      <table class="schedule-table">
+        <tr><th>時段</th><td>內容</td></tr>
+        <tr><th>上午 1</th><td>圍堵決策樹：止損目標、範圍、監控覆蓋</td></tr>
+        <tr><th>上午 2</th><td>手段矩陣：網路隔離、帳號停用、IOC 阻斷、憑證重置</td></tr>
+        <tr><th>下午 1</th><td>打草驚蛇案例：對手可能如何反應</td></tr>
+        <tr><th>下午 2</th><td>圍堵命令演練與執行記錄表</td></tr>
+        <tr><th>收斂</th><td>關鍵詞複習 + 作業：根除與復原預習</td></tr>
+      </table>
+    </section>
+
+    <section>
+      <h2>內容細節</h2>
+
+      <div class="concept">
+        <h3>1. 圍堵型別（短期／長期）</h3>
+        <p>圍堵（Containment）目的是<strong>限制損害擴散</strong>，同時盡量保留調查空間。分短期急救與長期限制兩層思考。</p>
+        <ul>
+          <li><strong>主機：</strong>EDR 網路隔離、VLAN 隔離、停用服務、（最後）關機。</li>
+          <li><strong>身分：</strong>停用帳號、強制重設、撤銷 Session／Token、特權回收。</li>
+          <li><strong>網路／DNS／郵件：</strong>ACL 阻斷、Null route、惡意網域沉洞、郵件規則／帳號封鎖。</li>
+          <li><strong>IOC：</strong>邊界／EDR／Proxy 阻斷雜湊、網域、IP——注意誤殺與 TTL。</li>
+        </ul>
+        <p class="why"><strong>為何重要：</strong>圍堵選錯手段，要麼止不住血（只擋 IP、對手換 C2），要麼誤殺業務（封鎖共用 CDN）。策略要對準「攻擊者當下依賴什麼」。</p>
+        <div class="viz-block" data-enriched="1">
+          <table class="compare">
+            <tr><th>型別</th><th>短期示例</th><th>長期示例</th></tr>
+            <tr><td>主機</td><td>EDR 隔離單機</td><td>網段微分隔、重映像標準</td></tr>
+            <tr><td>身分</td><td>停用遭竊帳號</td><td>全面輪替、條件式存取強化</td></tr>
+            <tr><td>網路</td><td>擋已知 C2 IP／網域</td><td>出口代理強制、東西向限流</td></tr>
+            <tr><td>郵件</td><td>撤信、擋主旨／雜湊</td><td>閘道規則與使用者訓練固化</td></tr>
+          </table>
+          <div class="flow">
+            <div class="flow-caption">圍堵決策最短問句</div>
+            <div class="flow-row">
+              <div class="flow-step"><span class="n">01</span>止什麼血</div>
+              <span class="flow-arrow">→</span>
+              <div class="flow-step"><span class="n">02</span>對手靠什麼</div>
+              <span class="flow-arrow">→</span>
+              <div class="flow-step em"><span class="n">03</span>選手段</div>
+              <span class="flow-arrow">→</span>
+              <div class="flow-step"><span class="n">04</span>副作用</div>
+              <span class="flow-arrow">→</span>
+              <div class="flow-step"><span class="n">05</span>怎驗證</div>
+            </div>
+          </div>
+          <div class="teach-block">
+            <h4>深入理解</h4>
+            <ul>
+              <li>短期圍堵買時間給分析；長期圍堵降低再感染——兩者都要排程，不能只做短期。</li>
+              <li>「阻斷 IOC」若無 TTL 與回顧，會變成永久噪音規則。</li>
+              <li>電信維運帳號：停用可能影響基站／OSS 維運——先備援帳號與 NOC 同步。</li>
+              <li>圍堵≠根除：隔離後仍要清常駐與關入口（Day 6）。</li>
+            </ul>
+          </div>
+          <div class="example-box">
+            <span class="ex-label">實例 · 憑證盜竊 vs 勒索</span>
+            <div class="ex-grid">
+              <div class="ex-item"><strong>憑證盜竊</strong>優先吊銷 Session／重設／條件式存取；只隔離一臺不夠。</div>
+              <div class="ex-item"><strong>勒索加密中</strong>優先斷該主機網路與同帳號；同步擋已知 C2。</div>
+              <div class="ex-item"><strong>驗證</strong>隔離後 beacon 是否消失、同帳號是否仍有新登入。</div>
+            </div>
+          </div>
+          <div class="pitfall"><strong>常見錯誤：</strong>以為「擋了惡意 IP」就完成圍堵——帳號與常駐仍在，對手換基礎設施即回場。</div>
+          <div class="memo"><strong>記憶口訣：</strong>斷線、斷帳、斷信、斷 IOC——對準對手依賴；每次行動都問「怎麼證明有效」。</div>
+        </div>
+      </div>
+
+      <div class="concept">
+        <h3>2. 打草驚蛇與證據風險</h3>
+        <p>圍堵會被對手察覺。可能反應：切換 C2、加速勒索／外洩、清日誌、休眠、轉攻其他入口。決策要顯式權衡<strong>止損</strong>與<strong>可觀測性</strong>。</p>
+        <ul>
+          <li><strong>高風險打草驚蛇：</strong>大規模重置、全網掃殺、公開對外包通報細節、突然全擋對手基礎設施。</li>
+          <li><strong>相對低調：</strong>單機隔離、隱形監控加強、針對性 ACL、先保全再動。</li>
+          <li><strong>證據丟失：</strong>關機、重映像、清佇列、覆蓋日誌、雲端 Token 失效前未採。</li>
+          <li><strong>授權觀察：</strong>僅在覆蓋足夠、SEV 允許、時限明確時使用。</li>
+        </ul>
+        <p class="why"><strong>為何重要：</strong>「立刻全斷」直覺爽，但可能讓你永遠看不到第二套 C2 與真正範圍；「一直觀察」又可能放任外洩。沒有權衡紀錄的決策，事後最難辯護。</p>
+        <div class="viz-block" data-enriched="1">
+          <div class="triad">
+            <div class="triad-card c">
+              <div class="letter">止</div>
+              <div class="name">止損</div>
+              <div class="desc">限制加密／外洩／橫向</div>
+            </div>
+            <div class="triad-card i">
+              <div class="letter">證</div>
+              <div class="name">證據</div>
+              <div class="desc">揮發性與日誌完整性</div>
+            </div>
+            <div class="triad-card a">
+              <div class="letter">觀</div>
+              <div class="name">可觀測</div>
+              <div class="desc">是否還看得到對手</div>
+            </div>
+          </div>
+          <div class="teach-block">
+            <h4>深入理解</h4>
+            <ul>
+              <li>決策樹先問：<strong>是否正在造成不可逆損害？</strong>是 → 偏止損；否且覆蓋足 → 可短時觀察。</li>
+              <li>觀察不是放任：要有「觸發立刻圍堵」的條件（例如開始壓縮打包、連新網段）。</li>
+              <li>電信個資庫場景：外洩風險高時，觀察窗口應極短或以阻斷為主。</li>
+              <li>CTI 可評估該對手是否以「發現即清場」聞名——影響你是否一次到位。</li>
+            </ul>
+          </div>
+          <div class="example-box">
+            <span class="ex-label">實例 · 紅藍辯論題</span>
+            <p>跳板仍對 C2 beacon，尚未見檔案加密。藍方主張立即 ACL 隔離；紅方主張 30 分鐘內完成記憶體並觀察是否連其他內網目標。IC 採「先 10 分鐘快採＋隨即隔離」，並寫副作用：可能刺激對手切 C2。</p>
+          </div>
+          <div class="pitfall"><strong>常見錯誤：</strong>把「打草驚蛇」當永不圍堵的藉口——沒有時限與觸發條件的觀察，等於失職。</div>
+          <div class="memo"><strong>記憶口訣：</strong>止損、證據、可觀測——三軸權衡；觀察必須有截止時限與熔斷條件。</div>
+        </div>
+      </div>
+
+      <div class="concept">
+        <h3>3. 協調執行（變更、白名單、回滾）</h3>
+        <p>圍堵很少由資安單人完成：網路改 ACL、身分停帳號、郵件撤信、業務確認影響。執行品質決定「擋得到又不死業務」。</p>
+        <ul>
+          <li><strong>變更視窗與加速通道：</strong>SEV 對應的緊急變更流程預先談好。</li>
+          <li><strong>業務白名單：</strong>關鍵維運 IP、備份窗口、客服主線——避免誤殺。</li>
+          <li><strong>回滾計劃：</strong>ACL／規則如何撤；誰驗證業務恢復。</li>
+          <li><strong>執行紀錄：</strong>時間、執行者、命令／工單號、預期效果、實際效果。</li>
+        </ul>
+        <p class="why"><strong>為何重要：</strong>電信環境誤擋一條路由或停錯服務帳號，可能造成大範圍可用性事件——資安圍堵變成第二次事故。</p>
+        <div class="viz-block" data-enriched="1">
+          <div class="flow">
+            <div class="flow-caption">圍堵執行迴圈</div>
+            <div class="flow-row">
+              <div class="flow-step"><span class="n">01</span>IC 下指令</div>
+              <span class="flow-arrow">→</span>
+              <div class="flow-step"><span class="n">02</span>影響評估</div>
+              <span class="flow-arrow">→</span>
+              <div class="flow-step em"><span class="n">03</span>執行</div>
+              <span class="flow-arrow">→</span>
+              <div class="flow-step"><span class="n">04</span>驗證</div>
+              <span class="flow-arrow">→</span>
+              <div class="flow-step"><span class="n">05</span>紀錄／回滾</div>
+            </div>
+          </div>
+          <div class="role-map">
+            <div class="role-chip"><div class="who">網路</div><div class="do">ACL／隔離 VLAN · 沉洞 · 回滾</div></div>
+            <div class="role-chip"><div class="who">身分</div><div class="do">停用／重設／撤 Token</div></div>
+            <div class="role-chip"><div class="who">郵件</div><div class="do">撤信 · 擋規則 · 帳號處置</div></div>
+            <div class="role-chip"><div class="who">業務／NOC</div><div class="do">影響確認 · 備援切換</div></div>
+          </div>
+          <div class="teach-block">
+            <h4>深入理解</h4>
+            <ul>
+              <li>指令必須可執行：「擋惡意流量」太模糊；「擋 203.0.113.8:443 來自網段 X」才可做。</li>
+              <li>驗證要雙向：對手行為是否停＋業務是否仍可用。</li>
+              <li>平行執行時注意順序：有時先撤 Token 再隔離，避免對手用殘留 Session 跳下一台。</li>
+              <li>執行記錄表是 Lessons Learned 與稽核的原料——與決策日誌分開但交叉引用。</li>
+            </ul>
+          </div>
+          <div class="example-box">
+            <span class="ex-label">實例 · 執行紀錄一列</span>
+            <p>04:18 UTC｜網路｜對 JB-07 套用 EDR 隔離＋FW 拒絕其外連｜工單 CHG-8891｜預期：C2 中斷｜實際：05 分內連線歸零｜副作用：該區維運改備援跳板｜驗證人：SOC。</p>
+          </div>
+          <div class="pitfall"><strong>常見錯誤：</strong>口頭叫網管「先擋看看」卻無工單與回滾——出事無法還原，也無法證明當時做了什麼。</div>
+          <div class="memo"><strong>記憶口訣：</strong>可執行指令、影響評估、驗證雙向、回滾預先寫——協調四件套。</div>
+        </div>
+      </div>
+
+      <div class="concept">
+        <h3>4. Hunt 視角：受控觀察與圍堵後驗證</h3>
+        <p>有時 IC 需要 Hunt 在圍堵前後做<strong>受控觀察</strong>：確認範圍是否完整、是否還有第二入口。這不是自由獵捕，而是有時限的任務。</p>
+        <ul>
+          <li><strong>圍堵前：</strong>快速假設「還有哪些可達資產／帳號」；列出若隔離後會消失的遙測。</li>
+          <li><strong>圍堵中：</strong>監控是否出現新 C2、新帳號、新橫向——代表範圍低估。</li>
+          <li><strong>圍堵後：</strong>驗證否定條件（不應再見到的行為）與殘留常駐。</li>
+          <li><strong>檢測化：</strong>把本次有效的觀察查詢轉成規則或 Watchlist（含 TTL）。</li>
+        </ul>
+        <p class="why"><strong>為何重要：</strong>圍堵成功的假象很常見——擋了一條路，對手走另一條。Hunt 的價值是用假設把「以為結束」變成「證偽或證實」。</p>
+        <div class="viz-block" data-enriched="1">
+          <div class="flow">
+            <div class="flow-caption">圍堵相關的獵捕迴圈</div>
+            <div class="flow-row">
+              <div class="flow-step"><span class="n">01</span>假設殘留</div>
+              <span class="flow-arrow">→</span>
+              <div class="flow-step"><span class="n">02</span>選資料</div>
+              <span class="flow-arrow">→</span>
+              <div class="flow-step em"><span class="n">03</span>查詢</div>
+              <span class="flow-arrow">→</span>
+              <div class="flow-step"><span class="n">04</span>命中／否定</div>
+              <span class="flow-arrow">→</span>
+              <div class="flow-step"><span class="n">05</span>回報 IC</div>
+              <span class="flow-arrow">→</span>
+              <div class="flow-step"><span class="n">06</span>檢測化</div>
+            </div>
+          </div>
+          <div class="teach-block">
+            <h4>深入理解</h4>
+            <ul>
+              <li>假設句型：「若對手有第二跳板，則隔離後 N 小時內仍應見同工具指紋於其他主機。」</li>
+              <li>否定結果必須記錄——這是範圍收斂的證據。</li>
+              <li>CTI 提供「該家族常用備援 C2 模式」可縮短觀察清單。</li>
+              <li>受控觀察期間禁止 Hunt 私自對生產下封鎖——只建議、由 IC 下令。</li>
+            </ul>
+          </div>
+          <div class="example-box">
+            <span class="ex-label">實例 · 假設句型</span>
+            <div class="ex-grid">
+              <div class="ex-item"><strong>若</strong>對手另有常駐於同網段未隔離主機</div>
+              <div class="ex-item"><strong>則應見</strong>隔離後 2 小時內仍出現相同 User-Agent／JA3 或相同排程命令列</div>
+              <div class="ex-item"><strong>資料</strong>Proxy／FW／EDR 排程</div>
+              <div class="ex-item"><strong>結論</strong>未命中則標「目前無證據」並建議抽樣深採 2 台高價值主機</div>
+            </div>
+          </div>
+          <div class="pitfall"><strong>常見錯誤：</strong>圍堵後立刻宣布勝利，沒有任何否定查詢——殘留入口在數天後又「奇蹟式」爆發。</div>
+          <div class="memo"><strong>記憶口訣：</strong>圍堵前想殘留、圍堵後證否定、有效查詢變規則——Hunt 讓止損變成可驗證。</div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>獵捕／追蹤對照</h2>
+      <div class="panel">
+        <p>圍堵是 IR 的指揮動作；Hunt／CTI 提供風險評估與驗證，不取代變更執行：</p>
+        <table class="compare">
+          <tr><th>今日主題</th><th>獵捕組（Hunt）</th><th>追蹤隊（CTI）</th><th>與 IR 邊界</th></tr>
+          <tr><td>圍堵型別</td><td>建議「對準對手依賴」的觀察點；驗證手段是否有效</td><td>提供 IOC／TTP 阻斷優先序與誤殺風險提示</td><td>下變更令屬 IC／授權團隊</td></tr>
+          <tr><td>打草驚蛇</td><td>評估觀察窗口需要的覆蓋與熔斷條件</td><td>評估對手 OpSec／清場傾向</td><td>是否觀察由 IC 拍板並記日誌</td></tr>
+          <tr><td>協調執行</td><td>不口頭指揮網管；走戰情室格式</td><td>IOC 變更帶 TTL 與來源</td><td>執行與回滾有工單</td></tr>
+          <tr><td>Hunt 視角</td><td>殘留假設、否定查詢、檢測化</td><td>備援 C2／手法提示</td><td>私自封鎖禁止</td></tr>
+        </table>
+        <div class="memo"><strong>CHT 協作口訣：</strong>IR 下令止損 → CTI 告知對手可能怎麼躲 → Hunt 驗證還有沒有第二條路——全部寫進執行紀錄。</div>
+      </div>
+    </section>
+
+    <section>
+      <h2>課堂活動</h2>
+      <div class="panel">
+        <ol>
+          <li><strong>雙劇本：</strong>為勒索進行中、憑證盜竊各寫一版短期＋長期圍堵方案。</li>
+          <li><strong>紅藍辯論：</strong>立即斷網還是先觀察？寫三軸權衡與熔斷條件。</li>
+          <li><strong>執行表：</strong>填寫至少 3 列圍堵執行紀錄（指令、效果、副作用、驗證）。</li>
+        </ol>
+      </div>
+    </section>
+
+    <section>
+      <h2>關鍵詞</h2>
+      <div class="tag-row">
+        <span class="tag">Containment</span><span class="tag">Isolation</span><span class="tag">Account Disable</span>
+        <span class="tag">IOC Block</span><span class="tag">OpSec</span><span class="tag">Rollback</span>
+      </div>
+    </section>
+
+    <section>
+      <h2>自評清單</h2>
+      <ul class="checklist">
+        <li>能列出主機／身分／網路／郵件圍堵手段並分短長期</li>
+        <li>能用止損／證據／可觀測三軸評估打草驚蛇</li>
+        <li>能寫可執行指令與回滾、驗證步驟</li>
+        <li>能提出圍堵後的否定查詢（Hunt 視角）</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>作業（明日 Day 6 預習）</h2>
+      <div class="note">
+        預習根除與復原：列出「常駐、憑證、共享／入口」三類根除檢查項；並寫你認為的「乾淨」驗證標準至少 3 條。
+      </div>
+    </section>
+
+    <div class="pager">
+      <a href="day-04.html">← Day 4</a>
+      <a href="../04-incident-response.html">回 #04 首頁</a>
+      <a href="day-06.html">Day 6 根除與復原 →</a>
+    </div>
+    <p class="footer">#04 Incident Response · Day 5／10 · CHT 網路獵捕組／追蹤隊</p>
+  </div>
+</body>
+</html>

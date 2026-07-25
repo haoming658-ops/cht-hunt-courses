@@ -1,0 +1,1445 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="format-detection" content="telephone=no" />
+  <title>Day 9 · 迴歸測試 · #10</title>
+  <!-- cht-inline-css: 雲端／手機單檔可讀；來源 styles.css -->
+  <style id="cht-inline-css">
+:root {
+  --bg: #0f1419;
+  --bg-elevated: #1a222d;
+  --bg-soft: #243041;
+  --border: #2f3d4f;
+  --text: #e8eef4;
+  --muted: #8b9cb0;
+  --accent: #3d9cf0;
+  --accent-soft: rgba(61, 156, 240, 0.14);
+  --foundational: #3db88a;
+  --intermediate: #e0a03c;
+  --advanced: #e06b6b;
+  --ot: #9b7bed;
+  --radius: 12px;
+  --font: "Segoe UI", "PingFang TC", "PingFang SC", "Microsoft JhengHei", "Microsoft YaHei", "Noto Sans TC", sans-serif;
+  --mono: "Cascadia Code", "Consolas", "Courier New", monospace;
+  --pad-x: clamp(0.85rem, 3.5vw, 1.25rem);
+  --touch: 2.75rem;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font);
+  background:
+    radial-gradient(1200px 600px at 10% -10%, rgba(61, 156, 240, 0.12), transparent 55%),
+    radial-gradient(900px 500px at 100% 0%, rgba(61, 184, 138, 0.08), transparent 50%),
+    var(--bg);
+  color: var(--text);
+  line-height: 1.65;
+  min-height: 100vh;
+  overflow-x: hidden;
+  padding-left: env(safe-area-inset-left, 0);
+  padding-right: env(safe-area-inset-right, 0);
+  padding-bottom: env(safe-area-inset-bottom, 0);
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+img,
+svg,
+video {
+  max-width: 100%;
+  height: auto;
+}
+
+a:focus-visible,
+.day-nav a:focus-visible,
+.pager a:focus-visible,
+.course-row:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.wrap {
+  width: min(1080px, 100%);
+  margin: 0 auto;
+  padding: 1.25rem var(--pad-x) calc(3.5rem + env(safe-area-inset-bottom, 0));
+  max-width: 100%;
+}
+
+.topnav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.25rem;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 0 1.5rem;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 2rem;
+}
+
+.brand {
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.brand span {
+  color: var(--accent);
+}
+
+.nav-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+  font-size: 0.92rem;
+}
+
+.nav-links a {
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.nav-links a:hover {
+  color: var(--text);
+}
+
+.hero {
+  margin-bottom: 2.5rem;
+}
+
+.hero .eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+  margin-bottom: 0.75rem;
+}
+
+.badge {
+  display: inline-block;
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.badge.foundational {
+  background: rgba(61, 184, 138, 0.15);
+  color: var(--foundational);
+}
+
+.badge.intermediate {
+  background: rgba(224, 160, 60, 0.15);
+  color: var(--intermediate);
+}
+
+.badge.advanced {
+  background: rgba(224, 107, 107, 0.15);
+  color: var(--advanced);
+}
+
+.badge.ot {
+  background: rgba(155, 123, 237, 0.15);
+  color: var(--ot);
+}
+
+h1 {
+  font-size: clamp(1.75rem, 3vw, 2.4rem);
+  line-height: 1.25;
+  margin: 0 0 0.75rem;
+  font-weight: 700;
+}
+
+.subtitle {
+  color: var(--muted);
+  font-size: 1.05rem;
+  max-width: 52rem;
+  margin: 0;
+}
+
+.meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 0.85rem;
+  margin: 1.75rem 0 0;
+}
+
+.meta-card {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0.9rem 1rem;
+}
+
+.meta-card .label {
+  display: block;
+  color: var(--muted);
+  font-size: 0.78rem;
+  margin-bottom: 0.25rem;
+}
+
+.meta-card .value {
+  font-weight: 600;
+  font-size: 0.98rem;
+}
+
+section {
+  margin: 2.25rem 0;
+}
+
+section h2 {
+  font-size: 1.25rem;
+  margin: 0 0 1rem;
+  padding-bottom: 0.55rem;
+  border-bottom: 1px solid var(--border);
+}
+
+section h3 {
+  font-size: 1.02rem;
+  margin: 1.25rem 0 0.5rem;
+}
+
+.panel {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.15rem 1.25rem;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.panel + .panel {
+  margin-top: 0.85rem;
+}
+
+ul,
+ol {
+  margin: 0.4rem 0 0;
+  padding-left: 1.25rem;
+}
+
+li {
+  margin: 0.35rem 0;
+}
+
+li::marker {
+  color: var(--accent);
+}
+
+.day-list {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.day {
+  display: grid;
+  grid-template-columns: 4.5rem 1fr;
+  gap: 1rem;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem 1.1rem;
+}
+
+.day .n {
+  font-family: var(--mono);
+  font-size: 0.85rem;
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.day h3 {
+  margin: 0 0 0.35rem;
+  font-size: 0.98rem;
+}
+
+.day p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+.tag-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-top: 0.75rem;
+}
+
+.tag {
+  font-size: 0.78rem;
+  padding: 0.2rem 0.55rem;
+  border-radius: 6px;
+  background: var(--bg-soft);
+  color: var(--muted);
+  border: 1px solid var(--border);
+}
+
+.two-col {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 0.85rem;
+}
+
+.note {
+  border-left: 3px solid var(--accent);
+  background: var(--accent-soft);
+  padding: 0.9rem 1rem;
+  border-radius: 0 var(--radius) var(--radius) 0;
+  color: var(--text);
+  font-size: 0.95rem;
+}
+
+.pager {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 3rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--border);
+}
+
+.pager a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.65rem 1rem;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  text-decoration: none;
+  font-size: 0.9rem;
+}
+
+.pager a:hover {
+  border-color: var(--accent);
+  text-decoration: none;
+}
+
+.footer {
+  margin-top: 2.5rem;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+/* Index */
+.timeline {
+  display: grid;
+  gap: 0.7rem;
+}
+
+.course-row {
+  display: grid;
+  grid-template-columns: 3rem 1fr auto;
+  gap: 1rem;
+  align-items: center;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem 1.15rem;
+  text-decoration: none;
+  color: inherit;
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+
+.course-row:hover {
+  border-color: var(--accent);
+  transform: translateY(-1px);
+  text-decoration: none;
+}
+
+.course-row .num {
+  font-family: var(--mono);
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.course-row h3 {
+  margin: 0.2rem 0 0.15rem;
+  font-size: 1rem;
+}
+
+.course-row .en {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.course-row .when {
+  text-align: right;
+  font-size: 0.85rem;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1rem 0 1.5rem;
+}
+
+.filters span {
+  font-size: 0.8rem;
+  color: var(--muted);
+  padding: 0.35rem 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+}
+
+.concept {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.1rem 1.2rem;
+  margin: 0.75rem 0;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.concept h3 {
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
+  color: var(--accent);
+}
+
+.concept p {
+  margin: 0.4rem 0;
+  color: var(--text);
+}
+
+.concept .why {
+  color: var(--muted);
+  font-size: 0.92rem;
+  border-top: 1px dashed var(--border);
+  margin-top: 0.75rem;
+  padding-top: 0.65rem;
+}
+
+.checklist {
+  list-style: none;
+  padding-left: 0;
+}
+
+.checklist li {
+  position: relative;
+  padding: 0.45rem 0.5rem 0.45rem 1.85rem;
+  margin: 0.25rem 0;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.checklist li::before {
+  content: "☐";
+  position: absolute;
+  left: 0.65rem;
+  color: var(--accent);
+}
+
+.schedule-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+}
+
+.schedule-table th,
+.schedule-table td {
+  border: 1px solid var(--border);
+  padding: 0.65rem 0.75rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+.schedule-table th {
+  background: var(--bg-soft);
+  color: var(--muted);
+  font-weight: 600;
+  width: 6.5rem;
+}
+
+.day-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 1rem 0 0;
+}
+
+.day-nav a {
+  display: inline-block;
+  min-width: 2.4rem;
+  text-align: center;
+  padding: 0.35rem 0.5rem;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 0.82rem;
+  font-family: var(--mono);
+}
+
+.day-nav a:hover,
+.day-nav a.current {
+  border-color: var(--accent);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.day-nav a.current {
+  background: var(--accent-soft);
+}
+
+/* —— 視覺化：實例、流程、記憶卡 —— */
+.viz-block {
+  margin-top: 1rem;
+  display: grid;
+  gap: 0.75rem;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.example-box {
+  background: rgba(61, 184, 138, 0.08);
+  border: 1px solid rgba(61, 184, 138, 0.35);
+  border-radius: 10px;
+  padding: 0.85rem 1rem;
+}
+
+.example-box .ex-label {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--foundational);
+  margin-bottom: 0.45rem;
+}
+
+.example-box p {
+  margin: 0.35rem 0;
+  font-size: 0.92rem;
+}
+
+.example-box .ex-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 0.55rem;
+  margin-top: 0.55rem;
+}
+
+.example-box .ex-item {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.55rem 0.65rem;
+  font-size: 0.88rem;
+}
+
+.example-box .ex-item strong {
+  display: block;
+  color: var(--accent);
+  font-size: 0.78rem;
+  margin-bottom: 0.2rem;
+}
+
+.flow {
+  background: var(--bg-soft);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.9rem 0.85rem;
+  overflow-x: auto;
+}
+
+.flow .flow-caption {
+  font-size: 0.78rem;
+  color: var(--muted);
+  margin-bottom: 0.65rem;
+  font-weight: 600;
+}
+
+.flow-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 0.35rem;
+  justify-content: flex-start;
+}
+
+.flow-step {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.55rem 0.7rem;
+  min-width: 5.5rem;
+  max-width: 9.5rem;
+  flex: 1 1 auto;
+  text-align: center;
+  font-size: 0.82rem;
+  line-height: 1.35;
+}
+
+.flow-step .n {
+  display: block;
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  color: var(--accent);
+  margin-bottom: 0.2rem;
+}
+
+.flow-step.em {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.flow-arrow {
+  display: flex;
+  align-items: center;
+  color: var(--muted);
+  font-size: 1.1rem;
+  padding: 0 0.1rem;
+  flex: 0 0 auto;
+}
+
+.flow-stack {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.layer {
+  display: grid;
+  grid-template-columns: 6.5rem 1fr;
+  gap: 0.6rem;
+  align-items: center;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.45rem 0.65rem;
+  font-size: 0.88rem;
+}
+
+.layer .layer-name {
+  font-weight: 700;
+  font-size: 0.8rem;
+  color: var(--accent);
+  text-align: center;
+  padding: 0.35rem;
+  background: var(--accent-soft);
+  border-radius: 6px;
+}
+
+.triad {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.55rem;
+}
+
+.triad-card {
+  text-align: center;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.75rem 0.5rem;
+}
+
+.triad-card .letter {
+  width: 2.4rem;
+  height: 2.4rem;
+  margin: 0 auto 0.45rem;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 1.1rem;
+  color: #0f1419;
+}
+
+.triad-card.c .letter { background: #3d9cf0; }
+.triad-card.i .letter { background: #e0a03c; }
+.triad-card.a .letter { background: #3db88a; }
+
+.triad-card .name {
+  font-weight: 700;
+  font-size: 0.85rem;
+  margin-bottom: 0.25rem;
+}
+
+.triad-card .desc {
+  font-size: 0.78rem;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+.role-map {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 0.5rem;
+}
+
+.role-chip {
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  padding: 0.65rem 0.7rem;
+  background: var(--bg-elevated);
+  font-size: 0.85rem;
+}
+
+.role-chip .who {
+  font-weight: 700;
+  color: var(--accent);
+  margin-bottom: 0.25rem;
+  font-size: 0.9rem;
+}
+
+.role-chip .do {
+  color: var(--muted);
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+
+.memo {
+  border-left: 3px solid var(--intermediate);
+  background: rgba(224, 160, 60, 0.1);
+  padding: 0.65rem 0.85rem;
+  border-radius: 0 8px 8px 0;
+  font-size: 0.9rem;
+}
+
+.memo strong {
+  color: var(--intermediate);
+}
+
+.teach-block {
+  margin: 0.75rem 0 0;
+  padding: 0.85rem 1rem;
+  background: rgba(61, 156, 240, 0.07);
+  border: 1px dashed var(--border);
+  border-radius: 10px;
+  font-size: 0.92rem;
+}
+
+.teach-block h4 {
+  margin: 0 0 0.45rem;
+  font-size: 0.88rem;
+  color: var(--accent);
+}
+
+.teach-block ul {
+  margin: 0.35rem 0 0;
+}
+
+.chart-bars {
+  display: grid;
+  gap: 0.45rem;
+  margin-top: 0.5rem;
+}
+
+.chart-bar-row {
+  display: grid;
+  grid-template-columns: 6.5rem 1fr 2.5rem;
+  gap: 0.5rem;
+  align-items: center;
+  font-size: 0.82rem;
+}
+
+.chart-bar-track {
+  height: 0.65rem;
+  background: var(--bg);
+  border-radius: 999px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+
+.chart-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent), var(--foundational));
+  border-radius: 999px;
+}
+
+.chart-bar-row .pct {
+  font-family: var(--mono);
+  color: var(--muted);
+  text-align: right;
+}
+
+.pitfall {
+  margin-top: 0.65rem;
+  padding: 0.65rem 0.85rem;
+  border-radius: 8px;
+  border: 1px solid rgba(224, 107, 107, 0.35);
+  background: rgba(224, 107, 107, 0.08);
+  font-size: 0.9rem;
+}
+
+.pitfall strong {
+  color: var(--advanced);
+}
+
+.compare {
+  width: 100%;
+  min-width: 32rem;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+  margin-top: 0.5rem;
+}
+
+@media (min-width: 821px) {
+  .compare {
+    min-width: 0;
+  }
+}
+
+.compare th,
+.compare td {
+  border: 1px solid var(--border);
+  padding: 0.5rem 0.6rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+.compare th {
+  background: var(--bg-soft);
+  color: var(--muted);
+  font-weight: 600;
+}
+
+/* —— 平板（≤1024px） —— */
+@media (max-width: 1024px) {
+  .wrap {
+    padding-top: 1rem;
+  }
+
+  .meta-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .two-col {
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  }
+
+  .role-map {
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  }
+
+  .day-nav a {
+    min-width: var(--touch);
+    min-height: var(--touch);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.45rem 0.55rem;
+  }
+
+  .pager a {
+    min-height: var(--touch);
+  }
+
+  .nav-links a {
+    padding: 0.35rem 0.15rem;
+    min-height: 2.4rem;
+    display: inline-flex;
+    align-items: center;
+  }
+}
+
+/* —— 小平板／大手機（≤820px） —— */
+@media (max-width: 820px) {
+  h1 {
+    font-size: clamp(1.45rem, 5.5vw, 1.9rem);
+  }
+
+  .subtitle {
+    font-size: 0.98rem;
+  }
+
+  section {
+    margin: 1.6rem 0;
+  }
+
+  section h2 {
+    font-size: 1.12rem;
+  }
+
+  .panel,
+  .concept {
+    padding: 0.95rem 1rem;
+  }
+
+  .triad {
+    grid-template-columns: 1fr;
+  }
+
+  .layer {
+    grid-template-columns: 1fr;
+  }
+
+  .day {
+    grid-template-columns: 1fr;
+    gap: 0.35rem;
+  }
+
+  .course-row {
+    grid-template-columns: 2.5rem 1fr;
+    gap: 0.75rem;
+    padding: 0.9rem 1rem;
+  }
+
+  .course-row .when {
+    grid-column: 2;
+    text-align: left;
+    white-space: normal;
+  }
+
+  .chart-bar-row {
+    grid-template-columns: minmax(0, 1fr) 2.4rem;
+    grid-template-areas:
+      "label pct"
+      "bar bar";
+  }
+
+  .chart-bar-row > span:first-child {
+    grid-area: label;
+    font-size: 0.8rem;
+  }
+
+  .chart-bar-row .chart-bar-track {
+    grid-area: bar;
+  }
+
+  .chart-bar-row .pct {
+    grid-area: pct;
+  }
+
+  .flow-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .flow-step {
+    max-width: none;
+    width: 100%;
+    min-width: 0;
+    text-align: left;
+  }
+
+  .flow-arrow {
+    justify-content: center;
+    transform: rotate(90deg);
+    padding: 0.1rem 0;
+    font-size: 0.95rem;
+  }
+
+  .example-box .ex-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .day-nav {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: rgba(15, 20, 25, 0.94);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    padding: 0.55rem 0.15rem;
+    margin: 0.85rem -0.15rem 0;
+    border-bottom: 1px solid var(--border);
+    gap: 0.35rem;
+  }
+
+  .topnav {
+    gap: 0.5rem 0.75rem;
+    padding-bottom: 1rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .brand {
+    font-size: 0.95rem;
+  }
+
+  .nav-links {
+    width: 100%;
+    gap: 0.55rem 0.85rem;
+    font-size: 0.88rem;
+  }
+}
+
+/* —— 手機（≤640px） —— */
+@media (max-width: 640px) {
+  .wrap {
+    padding-top: 0.75rem;
+    padding-bottom: calc(2.75rem + env(safe-area-inset-bottom, 0));
+  }
+
+  .meta-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .meta-card .value {
+    font-size: 0.95rem;
+    line-height: 1.4;
+  }
+
+  .schedule-table,
+  .schedule-table tbody,
+  .schedule-table tr,
+  .schedule-table th,
+  .schedule-table td {
+    display: block;
+    width: 100%;
+  }
+
+  .schedule-table thead {
+    display: none;
+  }
+
+  .schedule-table tr {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin-bottom: 0.65rem;
+    overflow: hidden;
+  }
+
+  .schedule-table th {
+    width: 100%;
+    border: none;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg-soft);
+    padding: 0.55rem 0.75rem;
+  }
+
+  .schedule-table td {
+    border: none;
+    padding: 0.7rem 0.75rem 0.85rem;
+  }
+
+  .compare {
+    min-width: 28rem;
+    font-size: 0.82rem;
+  }
+
+  .compare th,
+  .compare td {
+    padding: 0.45rem 0.5rem;
+  }
+
+  .pager {
+    flex-direction: column;
+  }
+
+  .pager a {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .hero {
+    margin-bottom: 1.5rem;
+  }
+
+  .hero .eyebrow {
+    flex-wrap: wrap;
+    line-height: 1.5;
+  }
+
+  .badge {
+    white-space: normal;
+    line-height: 1.3;
+  }
+
+  .note,
+  .memo,
+  .pitfall,
+  .teach-block {
+    font-size: 0.9rem;
+  }
+
+  .teach-block,
+  .example-box {
+    padding: 0.75rem 0.85rem;
+  }
+
+  ul,
+  ol {
+    padding-left: 1.1rem;
+  }
+
+  .course-row h3 {
+    font-size: 0.95rem;
+  }
+
+  .filters {
+    gap: 0.4rem;
+  }
+
+  .filters span {
+    font-size: 0.75rem;
+    padding: 0.3rem 0.55rem;
+  }
+}
+
+/* —— 超窄螢幕（≤400px） —— */
+@media (max-width: 400px) {
+  .day-nav a {
+    min-width: 2.45rem;
+    min-height: 2.45rem;
+    font-size: 0.78rem;
+  }
+
+  .compare {
+    min-width: 24rem;
+  }
+
+  h1 {
+    font-size: 1.35rem;
+  }
+}
+
+/* 平板橫向：維持 triad 三欄 */
+@media (min-width: 641px) and (max-width: 1024px) and (orientation: landscape) {
+  .triad {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media print {
+  body {
+    background: #fff;
+    color: #111;
+    overflow: visible;
+  }
+
+  .topnav,
+  .day-nav,
+  .pager {
+    position: static;
+  }
+
+  .wrap {
+    width: 100%;
+    max-width: none;
+    padding: 0;
+  }
+
+  .panel,
+  .concept,
+  .course-row {
+    break-inside: avoid;
+  }
+}
+
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <nav class="topnav">
+      <a class="brand" href="../index.html">CHT <span>Hunt / Track</span></a>
+      <div class="nav-links">
+        <a href="day-08.html">← Day 8</a>
+        <a href="../10-purple-team.html">#10</a>
+        <a href="day-10.html">Day 10 →</a>
+      </div>
+    </nav>
+
+    <header class="hero">
+      <div class="eyebrow"><span class="badge intermediate">#10 Purple Team</span> · Day 74 · 迴歸測試</div>
+      <h1>Day 9 · 迴歸測試：復跑、對比與回滾</h1>
+      <p class="subtitle">復跑波次 A／B 關鍵 inject，對比改進前後 rubric，處理失敗項，並對無效改動執行調整或回滾。</p>
+      <div class="day-nav">
+        <a href="day-01.html">D1</a><a href="day-02.html">D2</a><a href="day-03.html">D3</a><a href="day-04.html">D4</a>
+        <a href="day-05.html">D5</a><a href="day-06.html">D6</a><a href="day-07.html">D7</a>
+        <a href="day-08.html">D8</a><a class="current" href="day-09.html">D9</a><a href="day-10.html">D10</a>
+      </div>
+    </header>
+
+    <section>
+      <h2>本日目標</h2>
+      <div class="panel">
+        <ul>
+          <li>復跑波次 A／B 關鍵 inject（建議 ≥5）</li>
+          <li>填寫改進前後 rubric 對比表</li>
+          <li>識別迴歸失敗項並做二次根因</li>
+          <li>對無效改動執行調整或回滾，保留學習紀錄</li>
+        </ul>
+      </div>
+    </section>
+
+    <section>
+      <h2>建議時段安排</h2>
+      <table class="schedule-table">
+        <tr><th>時段</th><td>內容</td></tr>
+        <tr><th>上午 1</th><td>復跑清單確認、環境與 RoE 複核</td></tr>
+        <tr><th>上午 2</th><td>執行復跑；同步觀察表 2.0</td></tr>
+        <tr><th>下午 1</th><td>前後分數對比；失敗項分流</td></tr>
+        <tr><th>下午 2</th><td>調校／回滾；整理最終報告素材</td></tr>
+        <tr><th>收斂</th><td>對比表定稿；預習 Day 10 報告結構</td></tr>
+      </table>
+    </section>
+
+    <section>
+      <h2>內容細節：迴歸、對比、失敗與回滾</h2>
+
+      <div class="concept">
+        <h3>1. 迴歸復跑紀律</h3>
+        <p><strong>定義：</strong>用<strong>同一 inject ID、盡可能同一前置條件</strong>再打一次，以驗證 Day 8 變更是否造成可觀測進步——控制變因，才能談因果。</p>
+        <p class="why"><strong>為何重要：</strong>換工具、換帳號、換網段的「復跑」會變成新實驗；電信變更窗口多，更要鎖版本與範圍。</p>
+        <div class="viz-block" data-enriched="1">
+          <div class="flow">
+            <div class="flow-caption">迴歸當日流程</div>
+            <div class="flow-row">
+              <div class="flow-step"><span class="n">1</span>鎖清單</div>
+              <span class="flow-arrow">→</span>
+              <div class="flow-step"><span class="n">2</span>核 RoE</div>
+              <span class="flow-arrow">→</span>
+              <div class="flow-step em"><span class="n">3</span>復跑</div>
+              <span class="flow-arrow">→</span>
+              <div class="flow-step"><span class="n">4</span>記遙測</div>
+              <span class="flow-arrow">→</span>
+              <div class="flow-step em"><span class="n">5</span>對比</div>
+            </div>
+          </div>
+          <div class="teach-block">
+            <h4>深入理解 · 鎖定清單</h4>
+            <ul>
+              <li>優先：Day 8 有改動的 inject</li>
+              <li>對照組：1–2 則「未改動」項，確認環境沒漂</li>
+              <li>記錄：工具版本、操作者、起訖時間、時區</li>
+              <li>標記：所有告警帶紫隊／迴歸標籤</li>
+            </ul>
+          </div>
+          <div class="example-box">
+            <span class="ex-label">實例 · 復跑五件套（示意）</span>
+            <div class="ex-grid">
+              <div class="ex-item"><strong>A1</strong>釣魚初始存取（未改·對照）</div>
+              <div class="ex-item"><strong>A3</strong>LOLBin 執行（有改規則）</div>
+              <div class="ex-item"><strong>B2</strong>排程常駐（有改）</div>
+              <div class="ex-item"><strong>B4</strong>WinRM 橫向（有改）</div>
+              <div class="ex-item"><strong>B5</strong>HTTPS Beacon（有改）</div>
+            </div>
+          </div>
+          <div class="pitfall"><strong>常見錯誤：</strong>只復跑「覺得會過」的項；或復跑時熱修規則——污染因果。</div>
+          <div class="memo"><strong>記憶口訣：</strong>迴歸＝<strong>同 ID · 同條件 · 先記再建</strong>；當日不熱修。</div>
+        </div>
+      </div>
+
+      <div class="concept">
+        <h3>2. 改進前後對比</h3>
+        <p><strong>定義：</strong>以表格呈現每個 inject 的前分／後分／Δ、根因是否關閉、殘餘缺口。熱力圖與管理摘要都從這張表長出來。</p>
+        <p class="why"><strong>為何重要：</strong>沒有對比表，報告只能講故事；有 Δ 才能談投資回報與下季輪替。</p>
+        <div class="viz-block" data-enriched="1">
+          <table class="compare">
+            <tr><th>Inject</th><th>前</th><th>後</th><th>Δ</th><th>解讀</th></tr>
+            <tr><td>B5 Beacon</td><td>2</td><td>4</td><td>+2</td><td>規則＋上下文成功</td></tr>
+            <tr><td>B2 排程</td><td>2</td><td>3</td><td>+1</td><td>有告警缺 Playbook</td></tr>
+            <tr><td>B4 WinRM</td><td>3</td><td>3</td><td>0</td><td>改動未命中路徑</td></tr>
+            <tr><td>A3 LOLBin</td><td>3</td><td>1</td><td>−2</td><td>FP 暴增→降級</td></tr>
+          </table>
+          <div class="teach-block">
+            <h4>深入理解 · 解讀原則</h4>
+            <ul>
+              <li><strong>+ ：</strong>寫清是資料、規則還是流程帶來的</li>
+              <li><strong>0：</strong>可能改錯物件、範圍不對、或對照組環境漂了</li>
+              <li><strong>− ：</strong>優先當事故處理——回滾或切建議模式</li>
+              <li><strong>平均分：</strong>可報，但附樣本數與 N／A 數</li>
+            </ul>
+          </div>
+          <div class="chart-bars">
+            <div class="chart-bar-row"><span>進步項（示意）</span><div class="chart-bar-track"><div class="chart-bar-fill" style="width:50%"></div></div><span class="pct">50%</span></div>
+            <div class="chart-bar-row"><span>持平</span><div class="chart-bar-track"><div class="chart-bar-fill" style="width:30%"></div></div><span class="pct">30%</span></div>
+            <div class="chart-bar-row"><span>退步／回滾</span><div class="chart-bar-track"><div class="chart-bar-fill" style="width:20%"></div></div><span class="pct">20%</span></div>
+          </div>
+          <div class="example-box">
+            <span class="ex-label">實例 · 管理一頁句</span>
+            <p>「5 則復跑中 3 則提升、1 則持平、1 則因 FP 回滾；Jump 路徑 Beacon 由不可見到可調查。殘餘：WinRM 上下文與客服網段自動遏制護欄。」</p>
+          </div>
+          <div class="pitfall"><strong>常見錯誤：</strong>只報平均分上漲、藏退步項；或把對照組失敗解釋成「改進無效」。</div>
+          <div class="memo"><strong>記憶口訣：</strong>對比＝<strong>前 · 後 · Δ · 為什麼</strong>；退步必現身。</div>
+        </div>
+      </div>
+
+      <div class="concept">
+        <h3>3. 迴歸失敗項</h3>
+        <p><strong>定義：</strong>預期提升卻持平／退步，或通過準則未達成。需二次根因：改動未部署、邏輯未覆蓋路徑、資料延遲、標籤過濾、環境差異、FP 保護性降級。</p>
+        <p class="why"><strong>為何重要：</strong>失敗是紫隊最貴的教材；不分析就重複開同樣的 PR。</p>
+        <div class="viz-block" data-enriched="1">
+          <div class="teach-block">
+            <h4>深入理解 · 失敗檢查清單</h4>
+            <ul>
+              <li>變更是否真的在復跑環境生效？</li>
+              <li>inject 路徑是否仍落在規則範圍（網段／主機群）？</li>
+              <li>時間窗是否涵蓋日誌延遲？</li>
+              <li>是否被演練抑制／維護窗口蓋掉？</li>
+              <li>Hunt 查詢是否用錯索引或時區？</li>
+            </ul>
+          </div>
+          <div class="example-box">
+            <span class="ex-label">實例 · 持平的 WinRM</span>
+            <p>規則寫「工作站→伺服器」，復跑卻是「Jump→Jump」。二次根因＝<strong>範圍錯</strong>，不是「橫向無法檢測」。工單改寫範圍後排入下一次迷你迴歸。</p>
+          </div>
+          <div class="pitfall"><strong>常見錯誤：</strong>失敗就加寬規則到「任何 WinRM」造成災難 FP；或歸咎紅隊「打法變了」卻無差異紀錄。</div>
+          <div class="memo"><strong>記憶口訣：</strong>失敗先問<strong>有沒有生效 · 打在不在範圍 · 時間對不對</strong>。</div>
+        </div>
+      </div>
+
+      <div class="concept">
+        <h3>4. 調整與回滾</h3>
+        <p><strong>定義：</strong>對有害或無效改動執行預先寫好的回滾／降級（建議模式、收緊範圍、提高閾值），並留下「為何回滾」供知識庫——回滾不是丟臉，是變更紀律。</p>
+        <p class="why"><strong>為何重要：</strong>電信 SOC 不能為了紫隊分數犧牲營運；沒有回滾能力的改進是風險負債。</p>
+        <div class="viz-block" data-enriched="1">
+          <div class="flow">
+            <div class="flow-caption">退步處置</div>
+            <div class="flow-row">
+              <div class="flow-step"><span class="n">1</span>確認 −Δ</div>
+              <span class="flow-arrow">→</span>
+              <div class="flow-step"><span class="n">2</span>評估傷害</div>
+              <span class="flow-arrow">→</span>
+              <div class="flow-step em"><span class="n">3</span>回滾／降級</div>
+              <span class="flow-arrow">→</span>
+              <div class="flow-step"><span class="n">4</span>記原因</div>
+              <span class="flow-arrow">→</span>
+              <div class="flow-step em"><span class="n">5</span>新工單</div>
+            </div>
+          </div>
+          <div class="teach-block">
+            <h4>深入理解 · 回滾選項</h4>
+            <ul>
+              <li>完整撤銷變更（設定還原）</li>
+              <li>切建議模式／降嚴重性</li>
+              <li>縮小資產範圍或加允許名單（需過期日）</li>
+              <li>保留邏輯但關閉自動遏制</li>
+            </ul>
+          </div>
+          <div class="example-box">
+            <span class="ex-label">實例 · FP 暴增</span>
+            <p>LOLBin 規則 −2：立即切建議模式，允許名單加入簽章版維運套件並設 30 天複審；報告寫「迴歸證明閾值過寬，已回滾自動告警」——這仍是紫隊成功學習。</p>
+          </div>
+          <div class="pitfall"><strong>常見錯誤：</strong>默默刪規則不留紀錄；或回滾後不做新工單，債務蒸發。</div>
+          <div class="memo"><strong>記憶口訣：</strong>回滾＝<strong>停損 · 留痕 · 再開工單</strong>。</div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>獵捕／追蹤對照</h2>
+      <div class="panel">
+        <table class="compare">
+          <tr><th>維度</th><th>獵捕 Hunt</th><th>追蹤 Track／CTI</th></tr>
+          <tr><td>迴歸角色</td><td>復跑查詢卡，確認假設仍可否定／可命中</td><td>確認改進後的可見性是否改變對手優先判斷</td></tr>
+          <tr><td>失敗解讀</td><td>查詢邏輯／資料延遲／基線漂</td><td>避免把迴歸失敗寫成「威脅升高」情報</td></tr>
+          <tr><td>產出</td><td>更新查詢卡狀態（通過／失效）</td><td>回寫：哪些 TTP 已具備穩定遙測</td></tr>
+          <tr><td>下季</td><td>持平項進 Hunt 主題</td><td>高風險殘留進 PIR</td></tr>
+        </table>
+        <div class="role-map" style="margin-top:1rem">
+          <div class="role-chip"><div class="who">紫隊</div><div class="do">復跑 · 對比表</div></div>
+          <div class="role-chip"><div class="who">Hunt</div><div class="do">查詢卡複驗</div></div>
+          <div class="role-chip"><div class="who">Detection</div><div class="do">回滾／調校</div></div>
+          <div class="role-chip"><div class="who">CTI</div><div class="do">殘留 TTP → PIR</div></div>
+        </div>
+        <div class="memo"><strong>對照一句：</strong>Hunt 驗證方法是否仍成立；追蹤更新「還該擔心什麼」。</div>
+      </div>
+    </section>
+
+    <section>
+      <h2>建議測驗範圍</h2>
+      <div class="two-col">
+        <div class="panel">
+          <h3>詞彙／概念</h3>
+          <ul>
+            <li>迴歸、對照組、Δ</li>
+            <li>二次根因、範圍錯</li>
+            <li>建議模式、回滾</li>
+            <li>通過準則</li>
+          </ul>
+        </div>
+        <div class="panel">
+          <h3>應用短答</h3>
+          <ul>
+            <li>為何復跑當日不應熱修規則</li>
+            <li>解釋一則 −Δ 的正確處置</li>
+            <li>對照組的用途一句</li>
+            <li>持平項如何寫進下季 backlog</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>課堂活動</h2>
+      <div class="panel">
+        <ol>
+          <li>復跑 ≥5 個 inject（含至少 1 個對照組）。</li>
+          <li>填前後對比表並計算 Δ。</li>
+          <li>對失敗／退步項做二次根因發表（3 分鐘）。</li>
+          <li>執行或模擬一次回滾，並開後續工單。</li>
+        </ol>
+      </div>
+    </section>
+
+    <section>
+      <h2>關鍵詞</h2>
+      <div class="tag-row">
+        <span class="tag">Regression</span><span class="tag">Before／After</span>
+        <span class="tag">Delta</span><span class="tag">Control Inject</span>
+        <span class="tag">Rollback</span><span class="tag">Tuning</span>
+        <span class="tag">Pass Criteria</span><span class="tag">Second RCA</span>
+      </div>
+    </section>
+
+    <section>
+      <h2>自評清單</h2>
+      <ul class="checklist">
+        <li>能按同一 inject ID 規劃並執行復跑</li>
+        <li>能完成前後對比表並解釋 Δ</li>
+        <li>能對失敗項做二次根因</li>
+        <li>能執行或描述回滾與再開工單</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>作業</h2>
+      <div class="note">
+        <strong>必做：</strong>整理最終報告結構所需素材（對比表、殘餘缺口、回滾紀錄、改進清單）。<br/>
+        <strong>預習：</strong>Day 10 Capstone——執行摘要對象、熱力圖更新、演練庫歸檔欄位；下一門為 <strong>#12 Advanced CTI／OSINT</strong>（課程編號跳過 #11）。
+      </div>
+    </section>
+
+    <div class="pager">
+      <a href="day-08.html">← Day 8</a>
+      <a href="../10-purple-team.html">回 #10 課程首頁</a>
+      <a href="day-10.html">Day 10 →</a>
+    </div>
+    <p class="footer">#10 Purple Team · Day 9／10（課綱 Day 74）· CHT 網路獵捕組／追蹤隊</p>
+  </div>
+</body>
+</html>

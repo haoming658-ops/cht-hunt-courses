@@ -1,0 +1,1447 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="format-detection" content="telephone=no" />
+  <title>Day 5 · Capstone｜防禦與監控差異 · #18</title>
+  <!-- cht-inline-css: 雲端／手機單檔可讀；來源 styles.css -->
+  <style id="cht-inline-css">
+:root {
+  --bg: #0f1419;
+  --bg-elevated: #1a222d;
+  --bg-soft: #243041;
+  --border: #2f3d4f;
+  --text: #e8eef4;
+  --muted: #8b9cb0;
+  --accent: #3d9cf0;
+  --accent-soft: rgba(61, 156, 240, 0.14);
+  --foundational: #3db88a;
+  --intermediate: #e0a03c;
+  --advanced: #e06b6b;
+  --ot: #9b7bed;
+  --radius: 12px;
+  --font: "Segoe UI", "PingFang TC", "PingFang SC", "Microsoft JhengHei", "Microsoft YaHei", "Noto Sans TC", sans-serif;
+  --mono: "Cascadia Code", "Consolas", "Courier New", monospace;
+  --pad-x: clamp(0.85rem, 3.5vw, 1.25rem);
+  --touch: 2.75rem;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font);
+  background:
+    radial-gradient(1200px 600px at 10% -10%, rgba(61, 156, 240, 0.12), transparent 55%),
+    radial-gradient(900px 500px at 100% 0%, rgba(61, 184, 138, 0.08), transparent 50%),
+    var(--bg);
+  color: var(--text);
+  line-height: 1.65;
+  min-height: 100vh;
+  overflow-x: hidden;
+  padding-left: env(safe-area-inset-left, 0);
+  padding-right: env(safe-area-inset-right, 0);
+  padding-bottom: env(safe-area-inset-bottom, 0);
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+img,
+svg,
+video {
+  max-width: 100%;
+  height: auto;
+}
+
+a:focus-visible,
+.day-nav a:focus-visible,
+.pager a:focus-visible,
+.course-row:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.wrap {
+  width: min(1080px, 100%);
+  margin: 0 auto;
+  padding: 1.25rem var(--pad-x) calc(3.5rem + env(safe-area-inset-bottom, 0));
+  max-width: 100%;
+}
+
+.topnav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.25rem;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 0 1.5rem;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 2rem;
+}
+
+.brand {
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.brand span {
+  color: var(--accent);
+}
+
+.nav-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+  font-size: 0.92rem;
+}
+
+.nav-links a {
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.nav-links a:hover {
+  color: var(--text);
+}
+
+.hero {
+  margin-bottom: 2.5rem;
+}
+
+.hero .eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+  margin-bottom: 0.75rem;
+}
+
+.badge {
+  display: inline-block;
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.badge.foundational {
+  background: rgba(61, 184, 138, 0.15);
+  color: var(--foundational);
+}
+
+.badge.intermediate {
+  background: rgba(224, 160, 60, 0.15);
+  color: var(--intermediate);
+}
+
+.badge.advanced {
+  background: rgba(224, 107, 107, 0.15);
+  color: var(--advanced);
+}
+
+.badge.ot {
+  background: rgba(155, 123, 237, 0.15);
+  color: var(--ot);
+}
+
+h1 {
+  font-size: clamp(1.75rem, 3vw, 2.4rem);
+  line-height: 1.25;
+  margin: 0 0 0.75rem;
+  font-weight: 700;
+}
+
+.subtitle {
+  color: var(--muted);
+  font-size: 1.05rem;
+  max-width: 52rem;
+  margin: 0;
+}
+
+.meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 0.85rem;
+  margin: 1.75rem 0 0;
+}
+
+.meta-card {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0.9rem 1rem;
+}
+
+.meta-card .label {
+  display: block;
+  color: var(--muted);
+  font-size: 0.78rem;
+  margin-bottom: 0.25rem;
+}
+
+.meta-card .value {
+  font-weight: 600;
+  font-size: 0.98rem;
+}
+
+section {
+  margin: 2.25rem 0;
+}
+
+section h2 {
+  font-size: 1.25rem;
+  margin: 0 0 1rem;
+  padding-bottom: 0.55rem;
+  border-bottom: 1px solid var(--border);
+}
+
+section h3 {
+  font-size: 1.02rem;
+  margin: 1.25rem 0 0.5rem;
+}
+
+.panel {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.15rem 1.25rem;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.panel + .panel {
+  margin-top: 0.85rem;
+}
+
+ul,
+ol {
+  margin: 0.4rem 0 0;
+  padding-left: 1.25rem;
+}
+
+li {
+  margin: 0.35rem 0;
+}
+
+li::marker {
+  color: var(--accent);
+}
+
+.day-list {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.day {
+  display: grid;
+  grid-template-columns: 4.5rem 1fr;
+  gap: 1rem;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem 1.1rem;
+}
+
+.day .n {
+  font-family: var(--mono);
+  font-size: 0.85rem;
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.day h3 {
+  margin: 0 0 0.35rem;
+  font-size: 0.98rem;
+}
+
+.day p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+.tag-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-top: 0.75rem;
+}
+
+.tag {
+  font-size: 0.78rem;
+  padding: 0.2rem 0.55rem;
+  border-radius: 6px;
+  background: var(--bg-soft);
+  color: var(--muted);
+  border: 1px solid var(--border);
+}
+
+.two-col {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 0.85rem;
+}
+
+.note {
+  border-left: 3px solid var(--accent);
+  background: var(--accent-soft);
+  padding: 0.9rem 1rem;
+  border-radius: 0 var(--radius) var(--radius) 0;
+  color: var(--text);
+  font-size: 0.95rem;
+}
+
+.pager {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 3rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--border);
+}
+
+.pager a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.65rem 1rem;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  text-decoration: none;
+  font-size: 0.9rem;
+}
+
+.pager a:hover {
+  border-color: var(--accent);
+  text-decoration: none;
+}
+
+.footer {
+  margin-top: 2.5rem;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+/* Index */
+.timeline {
+  display: grid;
+  gap: 0.7rem;
+}
+
+.course-row {
+  display: grid;
+  grid-template-columns: 3rem 1fr auto;
+  gap: 1rem;
+  align-items: center;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem 1.15rem;
+  text-decoration: none;
+  color: inherit;
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+
+.course-row:hover {
+  border-color: var(--accent);
+  transform: translateY(-1px);
+  text-decoration: none;
+}
+
+.course-row .num {
+  font-family: var(--mono);
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.course-row h3 {
+  margin: 0.2rem 0 0.15rem;
+  font-size: 1rem;
+}
+
+.course-row .en {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.course-row .when {
+  text-align: right;
+  font-size: 0.85rem;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1rem 0 1.5rem;
+}
+
+.filters span {
+  font-size: 0.8rem;
+  color: var(--muted);
+  padding: 0.35rem 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+}
+
+.concept {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.1rem 1.2rem;
+  margin: 0.75rem 0;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.concept h3 {
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
+  color: var(--accent);
+}
+
+.concept p {
+  margin: 0.4rem 0;
+  color: var(--text);
+}
+
+.concept .why {
+  color: var(--muted);
+  font-size: 0.92rem;
+  border-top: 1px dashed var(--border);
+  margin-top: 0.75rem;
+  padding-top: 0.65rem;
+}
+
+.checklist {
+  list-style: none;
+  padding-left: 0;
+}
+
+.checklist li {
+  position: relative;
+  padding: 0.45rem 0.5rem 0.45rem 1.85rem;
+  margin: 0.25rem 0;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.checklist li::before {
+  content: "☐";
+  position: absolute;
+  left: 0.65rem;
+  color: var(--accent);
+}
+
+.schedule-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+}
+
+.schedule-table th,
+.schedule-table td {
+  border: 1px solid var(--border);
+  padding: 0.65rem 0.75rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+.schedule-table th {
+  background: var(--bg-soft);
+  color: var(--muted);
+  font-weight: 600;
+  width: 6.5rem;
+}
+
+.day-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 1rem 0 0;
+}
+
+.day-nav a {
+  display: inline-block;
+  min-width: 2.4rem;
+  text-align: center;
+  padding: 0.35rem 0.5rem;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 0.82rem;
+  font-family: var(--mono);
+}
+
+.day-nav a:hover,
+.day-nav a.current {
+  border-color: var(--accent);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.day-nav a.current {
+  background: var(--accent-soft);
+}
+
+/* —— 視覺化：實例、流程、記憶卡 —— */
+.viz-block {
+  margin-top: 1rem;
+  display: grid;
+  gap: 0.75rem;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.example-box {
+  background: rgba(61, 184, 138, 0.08);
+  border: 1px solid rgba(61, 184, 138, 0.35);
+  border-radius: 10px;
+  padding: 0.85rem 1rem;
+}
+
+.example-box .ex-label {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--foundational);
+  margin-bottom: 0.45rem;
+}
+
+.example-box p {
+  margin: 0.35rem 0;
+  font-size: 0.92rem;
+}
+
+.example-box .ex-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 0.55rem;
+  margin-top: 0.55rem;
+}
+
+.example-box .ex-item {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.55rem 0.65rem;
+  font-size: 0.88rem;
+}
+
+.example-box .ex-item strong {
+  display: block;
+  color: var(--accent);
+  font-size: 0.78rem;
+  margin-bottom: 0.2rem;
+}
+
+.flow {
+  background: var(--bg-soft);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.9rem 0.85rem;
+  overflow-x: auto;
+}
+
+.flow .flow-caption {
+  font-size: 0.78rem;
+  color: var(--muted);
+  margin-bottom: 0.65rem;
+  font-weight: 600;
+}
+
+.flow-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 0.35rem;
+  justify-content: flex-start;
+}
+
+.flow-step {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.55rem 0.7rem;
+  min-width: 5.5rem;
+  max-width: 9.5rem;
+  flex: 1 1 auto;
+  text-align: center;
+  font-size: 0.82rem;
+  line-height: 1.35;
+}
+
+.flow-step .n {
+  display: block;
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  color: var(--accent);
+  margin-bottom: 0.2rem;
+}
+
+.flow-step.em {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.flow-arrow {
+  display: flex;
+  align-items: center;
+  color: var(--muted);
+  font-size: 1.1rem;
+  padding: 0 0.1rem;
+  flex: 0 0 auto;
+}
+
+.flow-stack {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.layer {
+  display: grid;
+  grid-template-columns: 6.5rem 1fr;
+  gap: 0.6rem;
+  align-items: center;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.45rem 0.65rem;
+  font-size: 0.88rem;
+}
+
+.layer .layer-name {
+  font-weight: 700;
+  font-size: 0.8rem;
+  color: var(--accent);
+  text-align: center;
+  padding: 0.35rem;
+  background: var(--accent-soft);
+  border-radius: 6px;
+}
+
+.triad {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.55rem;
+}
+
+.triad-card {
+  text-align: center;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.75rem 0.5rem;
+}
+
+.triad-card .letter {
+  width: 2.4rem;
+  height: 2.4rem;
+  margin: 0 auto 0.45rem;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 1.1rem;
+  color: #0f1419;
+}
+
+.triad-card.c .letter { background: #3d9cf0; }
+.triad-card.i .letter { background: #e0a03c; }
+.triad-card.a .letter { background: #3db88a; }
+
+.triad-card .name {
+  font-weight: 700;
+  font-size: 0.85rem;
+  margin-bottom: 0.25rem;
+}
+
+.triad-card .desc {
+  font-size: 0.78rem;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+.role-map {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 0.5rem;
+}
+
+.role-chip {
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  padding: 0.65rem 0.7rem;
+  background: var(--bg-elevated);
+  font-size: 0.85rem;
+}
+
+.role-chip .who {
+  font-weight: 700;
+  color: var(--accent);
+  margin-bottom: 0.25rem;
+  font-size: 0.9rem;
+}
+
+.role-chip .do {
+  color: var(--muted);
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+
+.memo {
+  border-left: 3px solid var(--intermediate);
+  background: rgba(224, 160, 60, 0.1);
+  padding: 0.65rem 0.85rem;
+  border-radius: 0 8px 8px 0;
+  font-size: 0.9rem;
+}
+
+.memo strong {
+  color: var(--intermediate);
+}
+
+.teach-block {
+  margin: 0.75rem 0 0;
+  padding: 0.85rem 1rem;
+  background: rgba(61, 156, 240, 0.07);
+  border: 1px dashed var(--border);
+  border-radius: 10px;
+  font-size: 0.92rem;
+}
+
+.teach-block h4 {
+  margin: 0 0 0.45rem;
+  font-size: 0.88rem;
+  color: var(--accent);
+}
+
+.teach-block ul {
+  margin: 0.35rem 0 0;
+}
+
+.chart-bars {
+  display: grid;
+  gap: 0.45rem;
+  margin-top: 0.5rem;
+}
+
+.chart-bar-row {
+  display: grid;
+  grid-template-columns: 6.5rem 1fr 2.5rem;
+  gap: 0.5rem;
+  align-items: center;
+  font-size: 0.82rem;
+}
+
+.chart-bar-track {
+  height: 0.65rem;
+  background: var(--bg);
+  border-radius: 999px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+
+.chart-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent), var(--foundational));
+  border-radius: 999px;
+}
+
+.chart-bar-row .pct {
+  font-family: var(--mono);
+  color: var(--muted);
+  text-align: right;
+}
+
+.pitfall {
+  margin-top: 0.65rem;
+  padding: 0.65rem 0.85rem;
+  border-radius: 8px;
+  border: 1px solid rgba(224, 107, 107, 0.35);
+  background: rgba(224, 107, 107, 0.08);
+  font-size: 0.9rem;
+}
+
+.pitfall strong {
+  color: var(--advanced);
+}
+
+.compare {
+  width: 100%;
+  min-width: 32rem;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+  margin-top: 0.5rem;
+}
+
+@media (min-width: 821px) {
+  .compare {
+    min-width: 0;
+  }
+}
+
+.compare th,
+.compare td {
+  border: 1px solid var(--border);
+  padding: 0.5rem 0.6rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+.compare th {
+  background: var(--bg-soft);
+  color: var(--muted);
+  font-weight: 600;
+}
+
+/* —— 平板（≤1024px） —— */
+@media (max-width: 1024px) {
+  .wrap {
+    padding-top: 1rem;
+  }
+
+  .meta-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .two-col {
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  }
+
+  .role-map {
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  }
+
+  .day-nav a {
+    min-width: var(--touch);
+    min-height: var(--touch);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.45rem 0.55rem;
+  }
+
+  .pager a {
+    min-height: var(--touch);
+  }
+
+  .nav-links a {
+    padding: 0.35rem 0.15rem;
+    min-height: 2.4rem;
+    display: inline-flex;
+    align-items: center;
+  }
+}
+
+/* —— 小平板／大手機（≤820px） —— */
+@media (max-width: 820px) {
+  h1 {
+    font-size: clamp(1.45rem, 5.5vw, 1.9rem);
+  }
+
+  .subtitle {
+    font-size: 0.98rem;
+  }
+
+  section {
+    margin: 1.6rem 0;
+  }
+
+  section h2 {
+    font-size: 1.12rem;
+  }
+
+  .panel,
+  .concept {
+    padding: 0.95rem 1rem;
+  }
+
+  .triad {
+    grid-template-columns: 1fr;
+  }
+
+  .layer {
+    grid-template-columns: 1fr;
+  }
+
+  .day {
+    grid-template-columns: 1fr;
+    gap: 0.35rem;
+  }
+
+  .course-row {
+    grid-template-columns: 2.5rem 1fr;
+    gap: 0.75rem;
+    padding: 0.9rem 1rem;
+  }
+
+  .course-row .when {
+    grid-column: 2;
+    text-align: left;
+    white-space: normal;
+  }
+
+  .chart-bar-row {
+    grid-template-columns: minmax(0, 1fr) 2.4rem;
+    grid-template-areas:
+      "label pct"
+      "bar bar";
+  }
+
+  .chart-bar-row > span:first-child {
+    grid-area: label;
+    font-size: 0.8rem;
+  }
+
+  .chart-bar-row .chart-bar-track {
+    grid-area: bar;
+  }
+
+  .chart-bar-row .pct {
+    grid-area: pct;
+  }
+
+  .flow-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .flow-step {
+    max-width: none;
+    width: 100%;
+    min-width: 0;
+    text-align: left;
+  }
+
+  .flow-arrow {
+    justify-content: center;
+    transform: rotate(90deg);
+    padding: 0.1rem 0;
+    font-size: 0.95rem;
+  }
+
+  .example-box .ex-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .day-nav {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: rgba(15, 20, 25, 0.94);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    padding: 0.55rem 0.15rem;
+    margin: 0.85rem -0.15rem 0;
+    border-bottom: 1px solid var(--border);
+    gap: 0.35rem;
+  }
+
+  .topnav {
+    gap: 0.5rem 0.75rem;
+    padding-bottom: 1rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .brand {
+    font-size: 0.95rem;
+  }
+
+  .nav-links {
+    width: 100%;
+    gap: 0.55rem 0.85rem;
+    font-size: 0.88rem;
+  }
+}
+
+/* —— 手機（≤640px） —— */
+@media (max-width: 640px) {
+  .wrap {
+    padding-top: 0.75rem;
+    padding-bottom: calc(2.75rem + env(safe-area-inset-bottom, 0));
+  }
+
+  .meta-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .meta-card .value {
+    font-size: 0.95rem;
+    line-height: 1.4;
+  }
+
+  .schedule-table,
+  .schedule-table tbody,
+  .schedule-table tr,
+  .schedule-table th,
+  .schedule-table td {
+    display: block;
+    width: 100%;
+  }
+
+  .schedule-table thead {
+    display: none;
+  }
+
+  .schedule-table tr {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin-bottom: 0.65rem;
+    overflow: hidden;
+  }
+
+  .schedule-table th {
+    width: 100%;
+    border: none;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg-soft);
+    padding: 0.55rem 0.75rem;
+  }
+
+  .schedule-table td {
+    border: none;
+    padding: 0.7rem 0.75rem 0.85rem;
+  }
+
+  .compare {
+    min-width: 28rem;
+    font-size: 0.82rem;
+  }
+
+  .compare th,
+  .compare td {
+    padding: 0.45rem 0.5rem;
+  }
+
+  .pager {
+    flex-direction: column;
+  }
+
+  .pager a {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .hero {
+    margin-bottom: 1.5rem;
+  }
+
+  .hero .eyebrow {
+    flex-wrap: wrap;
+    line-height: 1.5;
+  }
+
+  .badge {
+    white-space: normal;
+    line-height: 1.3;
+  }
+
+  .note,
+  .memo,
+  .pitfall,
+  .teach-block {
+    font-size: 0.9rem;
+  }
+
+  .teach-block,
+  .example-box {
+    padding: 0.75rem 0.85rem;
+  }
+
+  ul,
+  ol {
+    padding-left: 1.1rem;
+  }
+
+  .course-row h3 {
+    font-size: 0.95rem;
+  }
+
+  .filters {
+    gap: 0.4rem;
+  }
+
+  .filters span {
+    font-size: 0.75rem;
+    padding: 0.3rem 0.55rem;
+  }
+}
+
+/* —— 超窄螢幕（≤400px） —— */
+@media (max-width: 400px) {
+  .day-nav a {
+    min-width: 2.45rem;
+    min-height: 2.45rem;
+    font-size: 0.78rem;
+  }
+
+  .compare {
+    min-width: 24rem;
+  }
+
+  h1 {
+    font-size: 1.35rem;
+  }
+}
+
+/* 平板橫向：維持 triad 三欄 */
+@media (min-width: 641px) and (max-width: 1024px) and (orientation: landscape) {
+  .triad {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media print {
+  body {
+    background: #fff;
+    color: #111;
+    overflow: visible;
+  }
+
+  .topnav,
+  .day-nav,
+  .pager {
+    position: static;
+  }
+
+  .wrap {
+    width: 100%;
+    max-width: none;
+    padding: 0;
+  }
+
+  .panel,
+  .concept,
+  .course-row {
+    break-inside: avoid;
+  }
+}
+
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <nav class="topnav">
+      <a class="brand" href="../index.html">CHT <span>Hunt / Track</span></a>
+      <div class="nav-links">
+        <a href="day-04.html">← Day 4</a>
+        <a href="../18-ot-intro.html">#18 課程首頁</a>
+        <a href="../19-ics-attacks.html">#19 →</a>
+      </div>
+    </nav>
+
+    <header class="hero">
+      <div class="eyebrow"><span class="badge foundational">#18 OT 營運技術概論</span> · Day 115 · 5/21（預計）· Capstone</div>
+      <h1>Day 5 · Capstone｜防禦與監控差異</h1>
+      <p class="subtitle">收束五日：對比 IT／OT 檢測、確立被動監控價值、把變更視窗納入防禦節奏，並產出可交接的 Hunt／CTI 小專案——明確銜接 #19 工控攻擊技術。</p>
+      <div class="day-nav">
+        <a href="day-01.html">D1</a><a href="day-02.html">D2</a><a href="day-03.html">D3</a><a href="day-04.html">D4</a>
+        <a class="current" href="day-05.html">D5</a>
+      </div>
+    </header>
+
+    <section>
+      <h2>本日目標</h2>
+      <div class="panel">
+        <ul>
+          <li>對比 IT／OT 檢測方法，說出至少三項不可直接照搬之處</li>
+          <li>說明 passive monitoring／被動 IDS 的價值與局限</li>
+          <li>理解變更視窗、測試（FAT／SAT）與回滾如何約束防禦落地</li>
+          <li>完成 Capstone：可交接摘要<strong>或</strong>狩獵假設／情報包，並寫出銜接 #19 的學習問題</li>
+        </ul>
+      </div>
+    </section>
+
+    <section>
+      <h2>建議時段安排</h2>
+      <table class="schedule-table">
+        <tr><th>時段</th><td>內容</td></tr>
+        <tr><th>上午 1</th><td>階段複習：世界觀→Purdue→裝置協議→融合攻擊面；關鍵詞地圖</td></tr>
+        <tr><th>上午 2</th><td>IT／OT 檢測對比；Passive IDS 方案討論</td></tr>
+        <tr><th>下午 1</th><td>變更管理與防禦落地；OT roadmap 草圖</td></tr>
+        <tr><th>下午 2</th><td>Capstone 實作與同儕評；銜接 #19；完訓檢核</td></tr>
+        <tr><th>收斂</th><td>繳交 Capstone＋預習 ICS 攻擊面地圖</td></tr>
+      </table>
+    </section>
+
+    <section>
+      <h2>內容細節</h2>
+
+      <div class="concept">
+        <h3>1. IT／OT 檢測方法對比</h3>
+        <p>IT 常靠 EDR、主動掃描、高頻修補與自動隔離；OT 則受可用性／安全約束，檢測組合不同：</p>
+        <ul>
+          <li><strong>IT 強項</strong>：主機遙測、身分、郵件、快速圍堵。</li>
+          <li><strong>OT 強項需求</strong>：網路／協議基線、資產清單、變更對帳、被動異常。</li>
+          <li><strong>共同點</strong>：都需要日誌品質、時間同步、明確升級路徑。</li>
+        </ul>
+        <p class="why"><strong>為何重要：</strong>把 IT Playbook 原封貼到 OT，輕則誤報炸鍋、重則誤隔離導致停機。Capstone 必須寫出「何者可共用、何者必須改寫」。</p>
+        <div class="viz-block" data-enriched="1">
+          <table class="compare">
+            <tr><th>面向</th><th>IT 常見做法</th><th>OT 建議做法</th></tr>
+            <tr><td>發現資產</td><td>主動掃描、代理回報</td><td>被動發現、維護窗盤點、紙本對帳</td></tr>
+            <tr><td>惡意偵測</td><td>EDR 行為、簽章</td><td>協議異常、工程會話、基線偏離</td></tr>
+            <tr><td>應變</td><td>自動隔離端點</td><td>與 OT Owner 協調；先觀察／分段</td></tr>
+            <tr><td>修補</td><td>快速環出</td><td>維護窗＋測試＋回滾</td></tr>
+          </table>
+          <div class="teach-block">
+            <h4>深入理解</h4>
+            <ul>
+              <li>寫檢測需求時附「對生產影響評估」欄——這是 OT 審查的第一眼。</li>
+              <li>可共用：VPN／身分／郵件入口檢測；需改寫：對控制器的封鎖與掃描。</li>
+              <li>成功標準不同：IT 看 MTTD；OT 還看「是否零非預期停機」。</li>
+              <li>複習 Day 2 監控矩陣：沒有資料的檢測規則＝假覆蓋。</li>
+            </ul>
+          </div>
+          <div class="example-box">
+            <span class="ex-label">實例</span>
+            <p>IT 規則「對外 RDP 立即隔離」。若套到值班 HMI，可能切斷操作員監看。OT 改寫：告警＋通知值班＋經跳板確認會話合法性；僅在確認惡意且有備援監看時才隔離。</p>
+          </div>
+          <div class="pitfall"><strong>常見錯誤：</strong>用「檢測覆蓋率百分比」對外報告，卻把無法落地的 OT 規則也算進去。</div>
+          <div class="memo"><strong>記憶口訣：</strong>IT 可快刀、OT 先問會不會停——檢測要帶影響評估。</div>
+        </div>
+      </div>
+
+      <div class="concept">
+        <h3>2. 被動監控與被動式 IDS</h3>
+        <p><strong>Passive monitoring</strong>透過鏡像／TAP 觀察流量，不向資產送探測。工控 IDS（如 Claroty／Nozomi／Dragos 等類型方案）多以此為核心，疊加資產識別與協議解析。</p>
+        <ul>
+          <li><strong>價值</strong>：降低擾動風險；可見 Modbus／專有會話；支援基線。</li>
+          <li><strong>局限</strong>：加密流量、串列段落、未鏡像網段仍盲；需調參降噪。</li>
+          <li><strong>與 Flow／PCAP</strong>：長期用 Flow／詮釋資料；深究時再抓限定 PCAP。</li>
+        </ul>
+        <p class="why"><strong>為何重要：</strong>這是 Hunt 在 OT「合法可用」的主要眼睛。沒有被動可見度，Day 3–4 的協議假設多半無法驗證。</p>
+        <div class="viz-block" data-enriched="1">
+          <div class="flow">
+            <div class="flow-caption">被動監控落地路徑</div>
+            <div class="flow-row">
+              <div class="flow-step"><span class="n">01</span>選鏡像點</div>
+              <span class="flow-arrow">→</span>
+              <div class="flow-step"><span class="n">02</span>資產／協議解析</div>
+              <span class="flow-arrow">→</span>
+              <div class="flow-step em"><span class="n">03</span>基線</div>
+              <span class="flow-arrow">→</span>
+              <div class="flow-step"><span class="n">04</span>告警／Hunt</div>
+              <span class="flow-arrow">→</span>
+              <div class="flow-step"><span class="n">05</span>調參</div>
+            </div>
+          </div>
+          <div class="example-box">
+            <span class="ex-label">實例</span>
+            <div class="ex-grid">
+              <div class="ex-item"><strong>NetFlow</strong>誰跟誰、流量多大——輕量、適合長期與交界。</div>
+              <div class="ex-item"><strong>協議 IDS</strong>功能碼／工程下載——OT 特有訊號。</div>
+              <div class="ex-item"><strong>限定 PCAP</strong>取證或調簽章時短時段擷取。</div>
+            </div>
+          </div>
+          <div class="teach-block">
+            <h4>深入理解</h4>
+            <ul>
+              <li>鏡像點優先：DMZ 內外側、工程網核心交換、關鍵控制 VLAN。</li>
+              <li>與 SIEM 整合時保留 OT 語意欄位（裝置角色、協議、功能碼），勿只留 IP／port。</li>
+              <li>假陽性處理要有 OT 工程師參與，否則會被「全部忽略」。</li>
+              <li>產品名會變，能力檢查清單比廠牌重要：被動？協議覆蓋？資產？告警可導出？</li>
+            </ul>
+          </div>
+          <div class="pitfall"><strong>常見錯誤：</strong>買了被動 IDS 卻只鏡到 IT 核心，OT 控制網仍全黑——預算花了，盲區依舊。</div>
+          <div class="memo"><strong>記憶口訣：</strong>先鏡像再簽章、先基線再告警——被動是 OT 獵捕的眼睛。</div>
+        </div>
+      </div>
+
+      <div class="concept">
+        <h3>3. 變更視窗、測試與回滾</h3>
+        <p>OT 防禦控制（修補、ACL、新監控、新認證）幾乎都走<strong>變更管理</strong>：</p>
+        <ul>
+          <li><strong>維護窗</strong>：可停機或降載的時間。</li>
+          <li><strong>FAT／SAT</strong>：廠驗／場驗，確認功能與安全連鎖未破。</li>
+          <li><strong>回滾計畫</strong>：失敗時如何恢復已知良好狀態。</li>
+          <li><strong>雙人／工單</strong>：工程變更可追溯。</li>
+        </ul>
+        <p class="why"><strong>為何重要：</strong>再好的檢測規則，若無法在變更流程落地，就只是簡報。Hunt／CTI 的建議必須長得像「可排程的變更項」。</p>
+        <div class="viz-block" data-enriched="1">
+          <div class="flow">
+            <div class="flow-caption">防禦變更閉環</div>
+            <div class="flow-row">
+              <div class="flow-step"><span class="n">01</span>建議</div>
+              <span class="flow-arrow">→</span>
+              <div class="flow-step"><span class="n">02</span>影響評估</div>
+              <span class="flow-arrow">→</span>
+              <div class="flow-step"><span class="n">03</span>維護窗</div>
+              <span class="flow-arrow">→</span>
+              <div class="flow-step em"><span class="n">04</span>測試</div>
+              <span class="flow-arrow">→</span>
+              <div class="flow-step"><span class="n">05</span>回滾／結案</div>
+            </div>
+          </div>
+          <div class="teach-block">
+            <h4>深入理解</h4>
+            <ul>
+              <li>建議模板含：目的、影響資產、停機需求、測試步驟、回滾、成功準則、Owner。</li>
+              <li>監控類變更（加鏡像）通常比改 PLC 邏輯更容易先落地——roadmap 可先易後難。</li>
+              <li>緊急應變仍要事後補變更單，否則下次無法審計。</li>
+              <li>與紫隊／#19 演練：任何攻擊模擬都必須進 RoE 與變更／安全核准。</li>
+            </ul>
+          </div>
+          <div class="example-box">
+            <span class="ex-label">實例</span>
+            <p>CTI 建議升級某 PLC 韌體。控制工程回覆下季才有窗。補償：本季先做來源 ACL＋被動寫入告警＋工程站強化——寫進 roadmap，避免「等得到修補才有防禦」。</p>
+          </div>
+          <div class="pitfall"><strong>常見錯誤：</strong>在未測試環境直接套用從 IT 複製的防火牆規則，導致心跳／監看中斷。</div>
+          <div class="memo"><strong>記憶口訣：</strong>沒有回滾就不變更——防禦建議要像工單不是願望清單。</div>
+        </div>
+      </div>
+
+      <div class="concept">
+        <h3>4. Capstone 產出與 OT 安全 Roadmap｜銜接 #19</h3>
+        <p>本日小專案（二選一）必須<strong>可交接</strong>：</p>
+        <ul>
+          <li><strong>選項 A · 可交接摘要</strong>：一頁給 OT Owner／主管——風險路徑、可見度現況、30／90 天建議。</li>
+          <li><strong>選項 B · 狩獵假設／情報包</strong>：假設句、資料來源、查詢思路、升級條件、對應 ATT&amp;CK ICS、給 CTI 的回饋欄。</li>
+        </ul>
+        <p>並附<strong>Roadmap 草圖</strong>：監控 → 分段 → 身分／遠端 → 協議強化，標依賴與維護窗。</p>
+        <p class="why"><strong>為何重要：</strong>#18 結束後立刻進入 <strong>#19 工控系統攻擊技術</strong>。沒有世界觀、架構、協議與被動監控底子，攻擊案例會變成「聽故事」；有 Capstone 當錨點，#19 才能對到你家環境。</p>
+        <div class="viz-block" data-enriched="1">
+          <div class="flow">
+            <div class="flow-caption">#18 → #19 銜接</div>
+            <div class="flow-row">
+              <div class="flow-step"><span class="n">#18</span>世界觀／架構／協議／融合／監控</div>
+              <span class="flow-arrow">→</span>
+              <div class="flow-step em"><span class="n">Capstone</span>摘要或假設包</div>
+              <span class="flow-arrow">→</span>
+              <div class="flow-step"><span class="n">#19</span>攻擊面與技術深挖</div>
+            </div>
+          </div>
+          <div class="chart-bars">
+            <div class="chart-bar-row"><span>Capstone：路徑＋層級標註</span><div class="chart-bar-track"><div class="chart-bar-fill" style="width:100%"></div></div><span class="pct">必達</span></div>
+            <div class="chart-bar-row"><span>Capstone：可見度／缺口誠實揭露</span><div class="chart-bar-track"><div class="chart-bar-fill" style="width:100%"></div></div><span class="pct">必達</span></div>
+            <div class="chart-bar-row"><span>Capstone：可排程建議（含回滾）</span><div class="chart-bar-track"><div class="chart-bar-fill" style="width:90%"></div></div><span class="pct">應達</span></div>
+            <div class="chart-bar-row"><span>銜接：#19 預習問題三則</span><div class="chart-bar-track"><div class="chart-bar-fill" style="width:85%"></div></div><span class="pct">應達</span></div>
+          </div>
+          <div class="teach-block">
+            <h4>深入理解</h4>
+            <ul>
+              <li>#19 將從攻擊面地圖、初始存取、橫向到過程影響深挖——帶著你的 Purdue 圖與風險表去上課。</li>
+              <li>Capstone 版本 v1.0；後續 #19／#20 可迭代成完整 OT CTI／防禦 backlog。</li>
+              <li>評分看「可行動與可驗證」，不看文筆華麗。</li>
+              <li>若選假設包：必須寫「若無被動協議可見度，本假設無法驗證」——誠實優於假裝覆蓋。</li>
+            </ul>
+          </div>
+          <div class="example-box">
+            <span class="ex-label">實例 · Capstone 開頭句</span>
+            <p><strong>假設：</strong>若供應商 VPN 帳號遭盜用，攻擊者可能在非維護窗對工程站發起程式下載。<strong>資料：</strong>VPN 日誌＋工程站進程／被動 IDS 工程會話。<strong>升級：</strong>確認非排程下載即通知 OT Owner／IR。<strong>#19 想深挖：</strong>程式下載技術細節與案例 TTP。</p>
+          </div>
+          <div class="pitfall"><strong>常見錯誤：</strong>交出只有口號的 roadmap（「全面零信任」）卻無鏡像點、無 Owner、無窗期——下一門課仍無法對環境。</div>
+          <div class="memo"><strong>收束口訣：</strong>五日一圖一表一包——帶著缺口進 #19，不要帶著幻覺。</div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>獵捕／追蹤對照</h2>
+      <div class="panel">
+        <p>Capstone 把 #18 收成<strong>藍隊可消費資產</strong>。OT 場景下 Hunt／CTI：</p>
+        <table class="compare">
+          <tr><th>今日主題</th><th>獵捕組（Hunt）</th><th>追蹤隊（CTI）</th></tr>
+          <tr><td>檢測差異</td><td>改寫假設與驗證步驟，標不擾產前提</td><td>情報建議附 OT 可行補償，非只貼 IT 阻擋清單</td></tr>
+          <tr><td>被動監控</td><td>專題依賴鏡像覆蓋；缺口變工單</td><td>PIR 優先推動「影響評估所需可見度」</td></tr>
+          <tr><td>變更／Roadmap</td><td>檢測建議寫成可排程項</td><td>advisory 對到維護窗與版本條件</td></tr>
+          <tr><td>Capstone</td><td>偏好「狩獵假設包」可進 backlog</td><td>偏好「可交接摘要／情報包」可進簡報</td></tr>
+        </table>
+        <div class="memo"><strong>CHT 協作口訣：</strong>Hunt 交出可驗證假設 · CTI 交出可排程建議 · 一起帶進 #19 對攻擊技術。</div>
+      </div>
+    </section>
+
+    <section>
+      <h2>課堂活動（Capstone）</h2>
+      <div class="panel">
+        <ol>
+          <li><strong>階段複習：</strong>小組用一張圖串 D1–D4 關鍵詞（世界觀→Purdue→協議→融合），標出各自監控點。</li>
+          <li><strong>IT／OT 檢測對比＋Passive 方案：</strong>選一條攻擊路徑，寫「IT 做法／OT 改寫／所需鏡像點」。</li>
+          <li><strong>產出繳交：</strong>完成選項 A 或 B；附 30／90 天 roadmap 三條；寫三個要帶去 #19 的問題。</li>
+        </ol>
+      </div>
+    </section>
+
+    <section>
+      <h2>關鍵詞</h2>
+      <div class="tag-row">
+        <span class="tag">Passive Monitoring</span><span class="tag">OT IDS</span><span class="tag">Change Management</span>
+        <span class="tag">FAT/SAT</span><span class="tag">Roadmap</span><span class="tag">Capstone</span><span class="tag">#19 ICS Attacks</span>
+      </div>
+    </section>
+
+    <section>
+      <h2>自評清單</h2>
+      <ul class="checklist">
+        <li>能對比 IT／OT 檢測至少三點</li>
+        <li>能說明為何 OT 偏好被動監控</li>
+        <li>能描述變更視窗與回滾為何是防禦一環</li>
+        <li>已完成 Capstone 並能說出 #19 要學什麼</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>作業（銜接 #19）</h2>
+      <div class="note">
+        預習 #19《工控系統攻擊技術》攻擊面地圖：帶著本日 Capstone 的 Purdue 圖與風險表，列出你最想對照的 3 個攻擊步驟（例如初始存取、橫向至工程站、過程影響）。閱讀課程首頁目標句，用五句話寫「我帶進 #19 的問題」。
+      </div>
+    </section>
+
+    <section>
+      <h2>銜接提示</h2>
+      <div class="note">
+        <strong>#18 完訓。</strong>下一門 <a href="../19-ics-attacks.html">#19 Attacks for ICS</a> 將深入工控攻擊面、技術與案例；再後續 #20 聚焦 OT CTI。請保存 Capstone 作為個人 OT 知識庫第一版。
+      </div>
+    </section>
+
+    <div class="pager">
+      <a href="day-04.html">← Day 4</a>
+      <a href="../18-ot-intro.html">回 #18 首頁</a>
+      <a href="../19-ics-attacks.html">#19 ICS Attacks →</a>
+    </div>
+    <p class="footer">#18 OT 營運技術概論 · Day 5／5 Capstone · CHT 網路獵捕組／追蹤隊</p>
+  </div>
+</body>
+</html>
