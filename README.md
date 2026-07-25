@@ -4,7 +4,8 @@
 
 ## 線上閱讀
 
-- **Pages 網址**（部署完成後）：見下方簡体說明或 Actions 部署結果
+- **Pages 網址**：https://haoming658-ops.github.io/cht-hunt-courses/
+- 倉庫：https://github.com/haoming658-ops/cht-hunt-courses
 - 本機預覽：開啟 `courses/index.html`
 
 ## 部署方式
@@ -22,18 +23,10 @@
 
 # CHT 网络猎捕组／追踪队 · 训练教材（静态站）
 
-蓝队／CTI／SOC／猎捕等课程 HTML，通过 **GitHub Pages** 部署，手机可用浏览器直接打开。
-
 ## 在线阅读
 
-- **Pages 网址**：以 GitHub Actions 部署成功后显示为准（仓库 Settings → Pages）
+- **Pages 网址**：https://haoming658-ops.github.io/cht-hunt-courses/
+- 仓库：https://github.com/haoming658-ops/cht-hunt-courses
 - 本地预览：打开 `courses/index.html`
 
-## 部署方式
-
-本仓库用 GitHub Actions（`.github/workflows/deploy-pages.yml`）将 `courses/` 发布为站点根目录。推送到 `main` 后自动部署。
-
-## 维护
-
-- 样式来源：`courses/styles.css`
-- 若改 CSS，执行：`python courses/_inline_css.py`，再 commit / push
+推送到 `main` 后自动部署。改 CSS 后请执行 `python courses/_inline_css.py` 再 push。
